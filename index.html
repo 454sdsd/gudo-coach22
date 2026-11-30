@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="구도 코치">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#eef0f1">
+<link rel="apple-touch-icon" id="touchicon" href="">
+<title>구도 코치</title>
+<style>
+:root{--bg:#f3f4f6;--surface:#fff;--surface2:#f7f8f9;--ink:#111418;--mute:#5b6570;--line:#e1e5e9;--accent:#0b7a6f;--accent2:#e8f5f3;--gold:#b98a00;--good:#178a4a;--mid:#b06d00;--bad:#c0392b;--shadow:0 1px 2px rgba(16,24,32,.06),0 4px 16px rgba(16,24,32,.06);--onaccent:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1113;--surface:#181c1f;--surface2:#1f2427;--ink:#f1f3f4;--mute:#a3adb4;--line:#2b3236;--accent:#3fc9b8;--accent2:#14302c;--gold:#f0c24b;--good:#4cc27f;--mid:#f0a94a;--bad:#ef7b6e;--shadow:none;--onaccent:#04211d;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+main{max-width:600px;margin:0 auto;padding:18px 14px 110px}
+h1{font-size:24px;letter-spacing:-.02em;margin:2px 0 2px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+button{font-family:inherit}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.hero{display:grid;gap:10px}
+.picks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pick{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:12px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface2);color:var(--ink);font-weight:700;font-size:16px;cursor:pointer;text-align:center}
+.pick small{font-weight:500;color:var(--mute);font-size:12px}
+.pick.live{width:100%;border:0;background:var(--accent);color:var(--onaccent);min-height:84px;font-size:19px}
+.pick.live small{color:var(--onaccent);opacity:.85}
+.pick:focus-within,.pick:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.note{font-size:13px;color:var(--mute);margin:2px 2px 0}
+.note b{color:var(--ink)}
+#err{display:none;color:var(--bad);font-size:14px;margin:8px 2px 0;font-weight:600}
+details.lib{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:2px 14px}
+details.lib summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px;font-size:15px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:4px 0 14px}
+.gcard{border:1px solid var(--line);border-radius:10px;padding:8px;font-size:13px;line-height:1.45}
+.gcard .refs figure{width:46%}
+.gcard svg{display:block;width:100%;height:auto;background:#2a3238;border-radius:6px;margin-bottom:6px}
+.gcard b{font-size:14px}.gcard span{color:var(--mute)}
+#result{display:none;margin-top:14px}
+.photo{padding:10px}
+.gchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.gchips::-webkit-scrollbar{display:none}
+.gchip{flex:none;min-height:38px;padding:0 13px;border:1.5px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
+.gchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.frame{position:relative;border-radius:12px;overflow:hidden;background:#000}
+#view{display:block;width:100%;height:auto}
+.ovsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ring{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:4px solid #37d67a;border-radius:50%;transition:left .45s,top .45s;pointer-events:none}
+#zoombtn{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:rgba(11,122,111,.95);color:#fff;font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+#zoombtn[aria-pressed="true"]{background:rgba(20,24,27,.9)}
+#zoombtn:disabled{background:rgba(20,24,27,.6);cursor:default}
+#zoombtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hint{color:var(--mute);font-size:13px;margin:8px 2px 0}
+#status{font-size:14px;margin:10px 2px 2px;color:var(--mute);font-weight:500}
+.summary{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:12px}
+.score{display:flex;flex-direction:column;align-items:center;justify-content:center;width:92px;height:92px;border-radius:50%;border:7px solid var(--accent);background:var(--accent2)}
+.score b{font-size:34px;line-height:1;letter-spacing:-.03em}
+.score span{font-size:12px;color:var(--mute)}
+.grade{font-weight:800;font-size:18px;margin:0 0 4px;letter-spacing:-.01em}
+#repcomp{font-size:14px;color:var(--ink);margin:0 0 6px}
+#repcomp b{color:var(--gold)}
+#topfix{font-size:14px;margin:0;padding:8px 10px;border-radius:10px;background:var(--surface2);border-left:4px solid var(--mid)}
+#topfix:empty{display:none}
+.tabs{position:sticky;top:0;z-index:15;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0 10px;padding:4px;border-radius:14px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
+.tabs button{min-height:42px;border:0;border-radius:10px;background:transparent;color:var(--mute);font-weight:700;font-size:15px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);outline:1px solid var(--line);color:var(--ink);box-shadow:var(--shadow)}
+.panel[hidden]{display:none}
+.bars{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.row{padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .t{display:flex;justify-content:space-between;font-size:15px}
+.row .t em{font-style:normal;font-weight:700}
+.track{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:3px}
+h2{font-size:17px;margin:22px 2px 8px;letter-spacing:-.01em}
+.panel>h2:first-child{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.chip.main{border-color:var(--accent);color:var(--accent);font-weight:700}
+ul{list-style:none;margin:0;padding:0}
+li{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:11px 13px;margin-bottom:8px;font-size:15px;line-height:1.5}
+li.good{border-left-color:var(--good)}li.warn{border-left-color:var(--mid)}li.bad{border-left-color:var(--bad)}
+.rec img{display:block;width:100%;height:auto;border-radius:12px;background:var(--line)}
+#again{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+#again .in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+#again .pick{min-height:50px;font-size:15px;border-radius:14px}
+#again .pick.pri{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+#install{display:none;margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute)}
+#install b{color:var(--ink)}
+.foot{margin-top:22px;color:var(--mute);font-size:12px}
+.aiset label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+.aiset select,.aiset input{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.aiset .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.aiset button,.aibtn{min-height:44px;padding:0 16px;border:1px solid var(--accent);border-radius:22px;background:var(--surface);color:var(--accent);font-weight:600;font-size:15px;cursor:pointer}
+.aiset button.pri{background:var(--accent);color:#fff}
+#aimsg{font-size:14px;margin:6px 0 10px;color:var(--mute)}
+#scn{display:none;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid #3fb8af;border-radius:12px;padding:12px 14px}
+#scn h3{margin:0 0 6px;font-size:16px}#scn .place{font-size:20px;font-weight:700;margin:2px 0}#scn .meta{color:var(--mute);font-size:13px}#scn .row2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#aires{display:none;margin-top:14px;background:var(--surface);border:1px solid var(--line);border-left:4px solid #6b5bd2;border-radius:12px;padding:12px 14px}
+#aires h3{margin:0 0 6px;font-size:16px}
+#aires .place{font-size:20px;font-weight:700;margin:2px 0}
+#aires .meta{color:var(--mute);font-size:13px}
+#aires ul{margin:8px 0 0}#aires li{margin-bottom:6px}
+#aires .row2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.refs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px}
+.refs figure{flex:none;width:44%;max-width:220px;margin:0;scroll-snap-align:start;background:var(--surface);border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.refs figure.best{border-color:#6b5bd2}
+.refs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+.refs figcaption{font-size:12px;line-height:1.35;padding:6px 8px;color:var(--mute)}
+.refs figcaption a{color:var(--accent)}
+.refs .tag{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#6b5bd2;border-radius:6px;padding:1px 6px;margin-bottom:3px}
+#refcmp{background:var(--surface);border:1px solid var(--line);border-left:4px solid #6b5bd2;border-radius:12px;padding:12px 14px;margin-top:8px;display:none}
+#refcmp ul{margin:8px 0 0}
+.gchip em{font-style:normal;opacity:.75;margin-left:4px}
+.gchip.found{border-color:#d9a400;border-width:1.5px}
+.gchip.found{border-color:var(--gold)}.gchip.found[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#111}
+.gchip.more{border-style:dashed;color:var(--muted,#666)}
+.comps h3{font-size:16px;margin:16px 2px 8px}
+.comps li{background:none;border:0;padding:0;margin:0}
+.comps ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.comps li button{width:100%;text-align:left;padding:11px 13px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:14px;line-height:1.45;cursor:pointer}
+.comps li button[aria-pressed="true"]{border-color:#d9a400;box-shadow:0 0 0 2px rgba(217,164,0,.35)}
+.comps li em{font-style:normal;color:#b98a00;font-weight:700}
+.gchip.recc{border-color:var(--accent);border-width:1.5px}
+.comps .how{color:var(--ink)!important;opacity:.85}
+.comps .srcs{font-size:12px;color:var(--muted,#666);padding:4px 12px 2px;line-height:1.5}
+.comps .srcs a{color:var(--accent)}
+.comps li span{display:block;color:var(--mute);font-size:13.5px;margin-top:3px}
+.comps li b{font-size:15px}
+#live{position:fixed;inset:0;z-index:60;background:#000;color:#fff;display:flex;flex-direction:column}
+#live[hidden]{display:none}
+.lv-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.lv-top button{min-width:44px;min-height:44px;border:0;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font-size:16px;font-weight:700;padding:0 14px;cursor:pointer}
+.lv-pill{flex:1;text-align:center;font-weight:800;font-size:16px;text-shadow:0 1px 3px #000}
+.lv-pill em{font-style:normal;color:#ffd23f;margin-left:6px}
+.lv-wrap{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.lv-stage{position:relative}
+#lvvideo{display:block;width:100%;height:100%;object-fit:fill;background:#000}
+.lv-bottom{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.7) 30%)}
+#lvhint{margin:0 0 8px;text-align:center;font-size:18px;font-weight:800;text-shadow:0 1px 4px #000;min-height:27px}
+#lvhint.ok{color:#5df29a}
+#lvsub{margin:-4px 0 8px;text-align:center;font-size:13px;opacity:.85;min-height:18px}
+#lvchips .gchip{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
+#lvchips .gchip[aria-pressed="true"]{background:#ffd23f;border-color:#ffd23f;color:#111}
+.lv-shoot{display:flex;justify-content:center;margin-top:6px}
+#lvshot{width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);cursor:pointer}
+#lvshot.ok{background:#37d67a}
+@media (prefers-reduced-motion:reduce){#view,.ring{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>구도 코치</h1>
+  <p class="sub">사진 속 구도를 찾아 그려 주고, 더 좋은 구도와 크롭·색감을 추천해요. 사진은 폰 안에서만 분석돼요.</p>
+  <div class="card hero">
+    <button type="button" class="pick live" id="livebtn">실시간 구도 카메라<small>찍기 전에 화면 위에서 구도를 맞춰 줘요</small></button>
+    <div class="picks">
+      <label class="pick" tabindex="0" id="campick">사진 찍기<small>기본 카메라</small><input type="file" id="filecam" accept="image/*" capture="environment"></label>
+      <label class="pick" tabindex="0" id="albumpick">앨범에서<small>찍은 사진 평가</small><input type="file" id="file" accept="image/*"></label>
+    </div>
+    <p class="note"><b>팁</b> 아이폰 설정 › 카메라 › 격자를 켜두면 구도 맞추기가 쉬워요.</p>
+  </div>
+  <p id="err" role="alert"></p>
+
+  <details class="lib aiset" id="aiset"><summary>AI 설정 (폰 AI · Gemini · ChatGPT) <span id="aistate"></span></summary>
+    <p class="hint" style="margin-top:0">본인 API 키를 넣으면 AI가 사진을 보고 장소·피사체·어울리는 구도·고칠 점을 알려줘요. 키는 이 폰에만 저장돼요. AI 분석을 켜면 사진이 고른 회사(Google 또는 OpenAI) 서버로 전송돼요.</p>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="advon" style="width:22px;height:22px;min-height:0"> 폰 안 장면 인식·주인공 분리 사용 (처음 한 번 약 100MB 내려받음, 사진은 폰 밖으로 안 나가요)</label>
+    <label for="aiprov">외부 AI 선택 (선택 사항)</label>
+    <select id="aiprov"><option value="">끄기 (폰 안에서만 분석)</option><option value="gemini">Google Gemini (무료 키 가능)</option><option value="openai">OpenAI ChatGPT (유료)</option></select>
+    <label for="aikey">API 키</label>
+    <input id="aikey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="키를 붙여넣기">
+    <label for="aimodel">모델</label>
+    <select id="aimodel"><option value="">연결 확인을 누르면 자동으로 골라요</option></select>
+    <div class="btns"><button type="button" class="pri" id="aicheck">연결 확인·저장</button><button type="button" id="aiclear">키 지우기</button></div>
+    <p id="aimsg" aria-live="polite"></p>
+    <p class="hint">키 발급: Gemini는 aistudio.google.com/apikey 에서 무료로, ChatGPT는 platform.openai.com/api-keys 에서 (사용량만큼 요금) 받을 수 있어요. Gemini 무료 등급은 보낸 내용이 Google 제품 개선에 쓰일 수 있어요.</p>
+  </details>
+  <details class="lib"><summary>참고한 유튜브 사진 강의 30개 (카페·풍경·인물)</summary><div class="glist" id="vlist"></div></details>
+  <details class="lib"><summary>구도 가이드 모음 보기</summary><div class="glist" id="glist"></div></details>
+
+  <section id="result" aria-live="polite">
+    <div class="card photo">
+      <div class="gchips" id="rguides" role="group" aria-label="구도 고르기"></div>
+      <div class="frame" id="frame">
+        <canvas id="view"></canvas>
+        <svg class="ovsvg" id="rsvg" aria-hidden="true" preserveAspectRatio="none"></svg>
+        <span class="ring" id="ring" aria-hidden="true"></span>
+        <button type="button" id="zoombtn" aria-pressed="false" disabled>추천 보정 보기</button>
+      </div>
+      <p id="status"></p>
+    </div>
+    <div class="card summary">
+      <div class="score"><b id="total">0</b><span>/ 100</span></div>
+      <div><p class="grade" id="grade"></p><p id="repcomp"></p><p id="topfix"></p></div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="결과 보기">
+      <button type="button" role="tab" data-tab="comp" aria-selected="true">구도</button>
+      <button type="button" role="tab" data-tab="fix" aria-selected="false">보정</button>
+      <button type="button" role="tab" data-tab="tips" aria-selected="false">촬영 팁</button>
+      <button type="button" role="tab" data-tab="more" aria-selected="false">자세히</button>
+    </nav>
+    <div class="panel" data-panel="comp" role="tabpanel">
+      <div id="comps" class="comps" aria-live="polite"></div>
+      <p class="hint">노란 선 = 사진에서 실제로 찾은 선·테두리 · 흰 점선 = 그 구도의 기준선 · 초록 = 맞출 위치 · 주황 점 = 기준점(사람·동물은 눈) · 청록 상자 = 주 피사체</p>
+    </div>
+    <div class="panel" data-panel="fix" role="tabpanel" hidden>
+      <h2>추천 크롭</h2>
+      <div class="gchips" id="aspects" role="group" aria-label="크롭 비율"></div>
+      <div class="rec"><img id="recimg" alt="추천대로 크롭하고 보정한 사진"><p class="hint" id="recflag">보정 후 (누르면 보정 전)</p><p class="hint" id="recnote" style="color:var(--ink);font-size:14px"></p></div>
+      <h2>색감·노출 <span class="hint" style="font-weight:400">아이폰 사진 앱 › 편집 › 조정 (대략값)</span></h2>
+      <ul id="tone"></ul>
+      <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="aibtn" id="tonebtn">색감·노출 보정 끄기</button></div>
+      <p class="hint">보정된 사진을 길게 누르면 저장할 수 있어요.</p>
+    </div>
+    <div class="panel" data-panel="tips" role="tabpanel" hidden>
+      <h2>이렇게 고쳐보세요</h2>
+      <ul id="tips"></ul>
+      <h2>사진작가 인물 공식</h2>
+      <ul id="pro"></ul>
+      <h2>찾은 피사체</h2>
+      <div class="chips" id="chips"></div>
+      <p class="hint" id="bgline" style="margin:-4px 2px 10px"></p>
+      <ul id="subtips"></ul>
+    </div>
+    <div class="panel" data-panel="more" role="tabpanel" hidden>
+      <h2>점수 내역</h2>
+      <div class="bars" id="bars"></div>
+      <h2>전체 조화</h2>
+      <ul id="harm"></ul>
+      <div id="scn" class="aicard" aria-live="polite"></div>
+      <div id="aires" aria-live="polite"></div>
+      <h2>참고 예시 (저작권 없는 사진)</h2>
+      <p class="hint" style="margin:0 2px 8px" id="refnote">비슷한 장면의 CC0·퍼블릭 도메인 사진이에요.</p>
+      <div class="refs" id="refs"></div>
+      <div id="refcmp" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <div id="install"><b>홈 화면에 추가하기</b><br>사파리 하단의 공유 버튼을 누르고 홈 화면에 추가를 선택하면 앱처럼 열려요.</div>
+  <p class="foot">점수는 구도 위치, 전체 조화, 피사체 크기, 기울기, 선명도, 노출, 피사체 또렷함을 합산한 참고용 지표예요. 사물 인식은 기기 안에서 돌아가며 처음 한 번 모델(약 6MB)을 내려받아요. 인식이 틀릴 수 있으니 연습 도구로 써주세요.</p>
+</main>
+
+<div id="again"><div class="in">
+  <button type="button" class="pick pri" id="livebtn2">실시간 카메라</button>
+  <label class="pick" tabindex="0" id="againcam">사진 찍기<input type="file" id="filecam2" accept="image/*" capture="environment"></label>
+  <label class="pick" tabindex="0">앨범<input type="file" id="file2" accept="image/*"></label>
+</div></div>
+
+<div id="live" hidden role="dialog" aria-label="실시간 구도 카메라">
+  <div class="lv-top"><button type="button" id="lvclose" aria-label="카메라 닫기">✕</button><div class="lv-pill" id="lvpill">카메라 준비 중…</div><button type="button" id="lvauto" aria-pressed="true">자동</button></div>
+  <div class="lv-wrap"><div class="lv-stage" id="lvstage"><video id="lvvideo" playsinline muted autoplay></video><svg class="ovsvg" id="lvsvg" aria-hidden="true" preserveAspectRatio="none"></svg></div></div>
+  <div class="lv-bottom">
+    <p id="lvhint" aria-live="polite">카메라를 켜는 중이에요…</p>
+    <p id="lvsub"></p>
+    <div class="gchips" id="lvchips" role="group" aria-label="구도 고정"></div>
+    <div class="lv-shoot"><button type="button" id="lvshot" aria-label="찍고 자세히 평가하기"></button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  try{var ic=document.createElement('canvas');ic.width=ic.height=180;var x=ic.getContext('2d');
+    x.fillStyle='#0f6e6e';x.fillRect(0,0,180,180);x.strokeStyle='#fff';x.lineWidth=4;
+    for(var k=1;k<3;k++){x.beginPath();x.moveTo(k*60,30);x.lineTo(k*60,150);x.moveTo(30,k*60);x.lineTo(150,k*60);x.stroke()}
+    x.fillStyle='#ffb347';x.beginPath();x.arc(120,60,12,0,7);x.fill();
+    $('#touchicon').href=ic.toDataURL('image/png')}catch(e){}
+  var framed=false;try{framed=window.self!==window.top}catch(e){framed=true}
+  var standalone=window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(!standalone&&!framed&&/iPhone|iPad|iPod/.test(navigator.userAgent))$('#install').style.display='block';
+
+  document.querySelector('.tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(!b)return;
+    document.querySelectorAll('.tabs [data-tab]').forEach(function(t){t.setAttribute('aria-selected',t===b?'true':'false')});
+    document.querySelectorAll('[data-panel]').forEach(function(p){p.hidden=p.dataset.panel!==b.dataset.tab})});
+  function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+  function jo(w,a,b){var c=w.charCodeAt(w.length-1);return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b)}
+  function err(t){var e=$('#err');e.textContent=t;e.style.display=t?'block':'none'}
+
+  // ---------- 구도 가이드 ----------
+  // l:[x1,y1,x2,y2] r:[x,y,w,h] c:[cx,cy,r(짧은 변 대비)] e:[cx,cy,rx,ry(짧은 변 대비)] p:[[x,y]...] / d:점선 / t: 기준점 / f: 좌우 반전 허용
+  var GUIDES={
+    thirds:{n:'3분할',sc:'어디서나',s:[{l:[1/3,0,1/3,1]},{l:[2/3,0,2/3,1]},{l:[0,1/3,1,1/3]},{l:[0,2/3,1,2/3]}],t:[[1/3,1/3],[2/3,1/3],[1/3,2/3],[2/3,2/3]],
+      tip:'주인공을 선이 만나는 네 점 중 하나에 두세요. 가장 기본이고 실패가 적은 구도예요.'},
+    center:{n:'중앙',sc:'대칭·단일 피사체',s:[{l:[0.5,0,0.5,1],d:1},{l:[0,0.5,1,0.5],d:1},{c:[0.5,0.5,0.2]}],t:[[0.5,0.5]],
+      tip:'좌우가 비슷한 건물, 정면 인물, 접시 하나는 한가운데에 두고 대칭을 살리면 단정해 보여요.'},
+    portrait:{n:'인물 반신',sc:'인물',s:[{l:[0,1/3,1,1/3],d:1},{e:[1/3,0.31,0.13,0.17]},{p:[[0.08,0.78],[0.16,0.56],[0.5,0.56],[0.58,0.78]]},{l:[0.6,0.2,0.92,0.2],d:1}],t:[[1/3,1/3]],f:1,
+      tip:'눈을 위쪽 3분할선에, 몸은 한쪽으로 두고 바라보는 쪽에 여백을 남기세요. 관절이 아닌 가슴·허벅지에서 잘라요.'},
+    fullbody:{n:'인물 전신',sc:'인물',s:[{c:[1/3,0.14,0.07]},{l:[1/3,0.2,1/3,0.9]},{l:[0,0.92,1,0.92],d:1},{l:[0.2,0.92,0.47,0.92]}],t:[[1/3,0.14]],f:1,
+      tip:'머리 위 여백은 조금, 발끝 아래는 한 뼘 남기세요. 폰을 허리 높이로 내리면 다리가 길어 보여요.'},
+    tshape:{n:'T자',sc:'풍경 + 인물',s:[{l:[0,0.45,1,0.45]},{l:[0.5,0.2,0.5,0.95]},{c:[0.5,0.27,0.06]}],t:[[0.5,0.27]],
+      tip:'수평선이나 난간을 가로로 길게 두고, 인물을 가운데 세로로 세워 T자를 만들어요. 바다·들판 배경에 좋아요.'},
+    lshape:{n:'L자',sc:'음료 + 디저트',s:[{l:[1/3,0.15,1/3,0.8]},{l:[1/3,0.8,0.95,0.8]},{r:[0.18,0.3,0.3,0.48],d:1},{e:[0.68,0.72,0.2,0.08],d:1}],t:[[1/3,0.55]],f:1,
+      tip:'키 큰 음료는 세로선에, 납작한 디저트는 아래 가로선에 놓아 L자를 만들어요. 카페 인증샷의 기본이에요.'},
+    square:{n:'탑뷰 사각형',sc:'테이블 음식',s:[{r:[0.08,0.1,0.84,0.8],d:1},{r:[0.25,0.28,0.5,0.44]},{c:[0.5,0.5,0.05]}],t:[[0.5,0.5]],
+      tip:'폰을 테이블과 평행하게 들고 위에서 내려다보세요. 접시들을 사각형 안에 정돈하면 깔끔한 플랫레이가 돼요.'},
+    diagonal:{n:'대각선',sc:'탈것·길·물건',s:[{l:[0,1,1,0]},{l:[0,2/3,2/3,0],d:1},{l:[1/3,1,1,1/3],d:1}],t:[[1/3,2/3],[2/3,1/3]],f:1,
+      tip:'길, 차, 숟가락처럼 긴 것을 모서리에서 모서리로 기울여 놓으면 움직임과 속도감이 생겨요.'},
+    vanish:{n:'소실점',sc:'길·복도·실내',s:[{l:[0,0,0.5,0.45]},{l:[1,0,0.5,0.45]},{l:[0,1,0.5,0.45]},{l:[1,1,0.5,0.45]},{c:[0.5,0.45,0.04]}],t:[[0.5,0.45]],
+      tip:'길이나 복도의 끝이 한 점으로 모이게 가운데에 두면 깊이감이 확 살아나요. 그 점에 사람을 세워도 좋아요.'},
+    foryou:{n:'포유',sc:'음식 + 인물',s:[{c:[0.5,0.24,0.1]},{l:[0,0.5,1,0.5],d:1},{e:[0.5,0.8,0.32,0.13]}],t:[[0.5,0.24]],
+      tip:'음식을 화면 아래 앞쪽에 크게, 사람은 뒤에서 위쪽에 두는 인증샷 구도예요. 초점은 음식이나 얼굴 중 하나에.'},
+    horizon:{n:'수평선',sc:'풍경',s:[{l:[0,2/3,1,2/3]},{l:[0,1/3,1,1/3],d:1},{c:[2/3,1/3,0.05],d:1}],t:[[1/3,1/3],[2/3,1/3]],f:1,
+      tip:'하늘이 예쁘면 수평선을 아래 선에, 땅이나 물이 예쁘면 위 선에 두세요. 한가운데는 피해요.'}
+  };
+  function spiral(){var o=[],b=Math.log(1.618)/(Math.PI/2),cx=0.618,cy=0.382;
+    for(var i=0;i<=90;i++){var th=i/90*4*Math.PI,r=0.5*Math.exp(-b*th);o.push([cx-r*Math.cos(th),cy+r*Math.sin(th)])}return o}
+  function scurve(){var o=[];for(var i=0;i<=40;i++){var y=1-i/40;o.push([0.5+0.17*Math.sin(2*Math.PI*(1-y))+0.12*(1-y)-0.06,y])}return o}
+  var MORE={
+    golden:{n:'황금비',sc:'어디서나',s:[{l:[.382,0,.382,1],d:1},{l:[.618,0,.618,1],d:1},{l:[0,.382,1,.382],d:1},{l:[0,.618,1,.618],d:1},{p:spiral()}],t:[[.382,.382],[.618,.382],[.382,.618],[.618,.618]],f:1,
+      tip:'3분할보다 조금 더 가운데 쪽 선이에요. 소용돌이가 감기는 끝점에 주인공을 두면 시선이 자연스럽게 빨려 들어가요.'},
+    triangle:{n:'삼각형',sc:'3명·물건 여러 개',s:[{p:[[0.5,0.18],[0.14,0.86],[0.86,0.86],[0.5,0.18]]},{l:[0,2/3,1,2/3],d:1}],t:[[0.5,0.45]],
+      tip:'세 사람이나 물건 셋을 꼭짓점에 하나씩, 가장 큰 것을 위 꼭짓점에 두면 안정적이에요.'},
+    frame:{n:'액자',sc:'창문·문·터널',s:[{r:[0.18,0.15,0.64,0.7]},{r:[0.04,0.04,0.92,0.92],d:1},{c:[0.5,0.5,0.05]}],t:[[0.5,0.5]],ang:'up',
+      tip:'창틀, 문, 나뭇가지, 터널 입구를 앞에 걸쳐 액자처럼 두르고 주인공을 그 안 가운데에 두세요.'},
+    scurve:{n:'S자',sc:'길·강·해안선',s:[{p:scurve()}],t:[[2/3,1/3]],f:1,
+      tip:'구불구불한 길이나 강을 아래에서 위로 S자로 흐르게 담으면 시선이 안쪽까지 따라 들어가요. 끝에 사람을 세워도 좋아요.'},
+    space:{n:'여백',sc:'미니멀·감성',s:[{c:[0.76,0.74,0.06]},{r:[0.06,0.06,0.6,0.56],d:1}],t:[[0.76,0.74]],f:1,
+      tip:'주인공을 작게 한쪽 구석에 두고 나머지를 하늘·벽·바다로 비우면 조용하고 감성적인 사진이 돼요.'},
+    radial:{n:'방사형',sc:'꽃·접시·천장',s:[{c:[0.5,0.5,0.12]},{c:[0.5,0.5,0.3],d:1},{l:[0.5,0.5,0.5,0],d:1},{l:[0.5,0.5,1,0.5],d:1},{l:[0.5,0.5,0.5,1],d:1},{l:[0.5,0.5,0,0.5],d:1},{l:[0.5,0.5,0,0],d:1},{l:[0.5,0.5,1,0],d:1},{l:[0.5,0.5,1,1],d:1},{l:[0.5,0.5,0,1],d:1}],t:[[0.5,0.5]],ang:'top',
+      tip:'꽃, 둥근 접시, 돔 천장처럼 가운데서 퍼지는 대상은 정중앙에 두고 정면(위)에서 수직으로 찍어요.'},
+    sky:{n:'하늘 많이',sc:'노을·구름',s:[{l:[0,0.8,1,0.8]},{l:[0,2/3,1,2/3],d:1},{c:[1/3,0.74,0.04]}],t:[[1/3,0.74],[2/3,0.74]],f:1,
+      tip:'노을이나 구름이 멋진 날은 땅을 아래 1/5만 남기고 하늘을 크게 담아요. 사람이나 나무 하나를 지평선에 세우면 크기가 느껴져요.'},
+    mirror:{n:'반영',sc:'물·유리 반사',s:[{l:[0,0.5,1,0.5]},{l:[0.5,0.08,0.5,0.92],d:1},{e:[0.5,0.32,0.15,0.09]},{e:[0.5,0.68,0.15,0.09],d:1}],t:[[0.5,0.32]],ang:'up',
+      tip:'물웅덩이·호수·유리에 비친 모습은 경계선을 정확히 가운데에 두고 위아래를 대칭으로 맞춰요. 폰을 물 가까이 낮추면 반사가 커져요.'},
+    closeup:{n:'얼굴 클로즈업',sc:'셀카·인물',s:[{e:[0.5,0.42,0.24,0.3]},{l:[0.12,1/3,0.88,1/3],d:1},{l:[0.5,0,0.5,1],d:1}],t:[[0.5,1/3]],ang:'up',
+      tip:'눈을 위쪽 3분할선에, 얼굴이 화면 절반쯤 차게 담아요. 이마 위는 조금 잘려도 괜찮지만 턱은 자르지 마세요.'},
+    couple:{n:'2인',sc:'커플·친구',s:[{c:[0.38,0.3,0.08]},{c:[0.62,0.32,0.08]},{l:[0.38,0.39,0.38,0.92]},{l:[0.62,0.41,0.62,0.92]},{l:[0,1/3,1,1/3],d:1}],t:[[0.5,0.31]],ang:'up',
+      tip:'두 사람 얼굴 높이를 살짝 다르게 하고 어깨를 붙여 서면 친해 보여요. 둘 사이 가운데를 화면 중앙에 맞춰요.'},
+    legs:{n:'다리 길게',sc:'전신',s:[{c:[0.5,0.2,0.06]},{l:[0.5,0.26,0.5,0.97]},{l:[0,0.97,1,0.97]},{l:[0,1/3,1,1/3],d:1}],t:[[0.5,0.2]],
+      tip:'폰을 무릎 높이로 낮추고 살짝 위로 기울여, 발끝을 화면 맨 아래 선에 딱 맞추면 다리가 길어 보여요.'}
+  };
+  for(var mk in MORE)GUIDES[mk]=MORE[mk];
+  GUIDES.square.ang='top';GUIDES.lshape.ang='tilt45';GUIDES.foryou.ang='tilt45';
+  ['portrait','fullbody','tshape','vanish'].forEach(function(id){GUIDES[id].ang='up'});
+  var CATS=[['basic','기본',['thirds','golden','center','diagonal','triangle','space']],
+    ['person','인물',['portrait','closeup','fullbody','legs','couple','triangle','tshape','foryou']],
+    ['food','음식',['lshape','square','radial','foryou','center','diagonal']],
+    ['scene','풍경',['horizon','sky','scurve','vanish','mirror','frame','space','tshape']]];
+  var GORDER=['thirds','golden','center','diagonal','triangle','space','portrait','closeup','fullbody','legs','couple','tshape','foryou','lshape','square','radial','horizon','sky','scurve','vanish','mirror','frame'];
+  function catList(id){for(var i=0;i<CATS.length;i++)if(CATS[i][0]===id)return CATS[i][2];return GORDER}
+  function suits(sub){
+    var base=catList('basic');
+    if(!sub||sub.none)return catList('scene').concat(base);
+    var k=sub.kind;
+    var o=sub.objs,hasFood=o.some(function(x){return x.g==='food'&&x.label!=='dining table'}),hasPerson=o.some(function(x){return x.g==='person'});
+    if(k==='person'){var b=sub.bb,full=b.y+b.h<0.985&&b.h>0.55,n=sub.members.length,f=sub.faces[0];
+      return catList('person').concat(base).filter(function(id){
+        if(['fullbody','legs','tshape'].indexOf(id)>=0)return full&&n===1;
+        if(id==='couple')return n===2;if(id==='triangle')return n>=3;
+        if(id==='closeup')return!!(f&&f.h>0.15);if(id==='foryou')return hasFood;return true})}
+    if(k==='food'){var drink=o.some(function(x){return DRINK.indexOf(x.label)>=0});
+      return catList('food').concat(base).filter(function(id){if(id==='lshape')return drink&&o.length>1;if(id==='foryou')return hasPerson;return true})}
+    if(k==='vehicle')return base.concat(['scurve','vanish','frame']);
+    if(k==='interior')return['vanish','frame','center','thirds','golden'];
+    if(k==='plant')return['radial','center','space','thirds','golden'];
+    if(k==='animal')return base.concat(['closeup']);
+    return base.concat(['radial','frame']);
+  }
+  function guideSVG(G,flip,W,H,strong){
+    var m=Math.min(W,H),o='',X=function(v){return(flip?1-v:v)*W},Y=function(v){return v*H};
+    var sw=strong?Math.max(1.5,m/260):1.6;
+    G.s.forEach(function(s){
+      var dash=s.d?' stroke-dasharray="'+(sw*4)+' '+(sw*3)+'"':'',el='';
+      if(s.l)el='<line x1="'+X(s.l[0])+'" y1="'+Y(s.l[1])+'" x2="'+X(s.l[2])+'" y2="'+Y(s.l[3])+'"';
+      else if(s.r){var rx=flip?1-s.r[0]-s.r[2]:s.r[0];el='<rect x="'+rx*W+'" y="'+Y(s.r[1])+'" width="'+s.r[2]*W+'" height="'+s.r[3]*H+'" rx="'+m*0.02+'"'}
+      else if(s.c)el='<circle cx="'+X(s.c[0])+'" cy="'+Y(s.c[1])+'" r="'+s.c[2]*m+'"';
+      else if(s.e)el='<ellipse cx="'+X(s.e[0])+'" cy="'+Y(s.e[1])+'" rx="'+s.e[2]*m+'" ry="'+s.e[3]*m+'"';
+      else if(s.p)el='<polyline points="'+s.p.map(function(q){return X(q[0])+','+Y(q[1])}).join(' ')+'"';
+      var col=s.k==='y'?'#ffd23f':s.k==='g'?'#3fe08a':'rgba(255,255,255,.92)',w2=s.k==='y'?sw*1.7:s.k==='g'?sw*1.4:sw;
+      o+=el+' fill="none" stroke="rgba(0,0,0,.4)" stroke-width="'+(w2+2)+'"'+dash+'/>'+el+' fill="none" stroke="'+col+'" stroke-width="'+w2+'"'+dash+'/>';
+    });
+    return o;
+  }
+  function icon(id){return'<svg viewBox="0 0 30 40" aria-hidden="true">'+guideSVG(GUIDES[id],false,30,40,false)+'</svg>'}
+  $('#glist').innerHTML=GORDER.map(function(id){var G=GUIDES[id];return'<div class="gcard">'+icon(id)+'<b>'+G.n+'</b> <span>· '+G.sc+'</span><br>'+G.tip+
+    '<br><button type="button" class="aibtn" data-ex="'+id+'" style="margin-top:6px;min-height:36px;font-size:13px">예시 사진 보기</button><div class="refs" data-exbox="'+id+'"></div></div>'}).join('');
+  $('#glist').addEventListener('click',function(e){var b=e.target.closest('[data-ex]');if(!b)return;var id=b.dataset.ex,box=this.querySelector('[data-exbox="'+id+'"]');
+    b.disabled=true;b.textContent='찾는 중…';
+    ovSearch((GUIDE_EN[id]||'')+' photography').then(function(l){l=l.slice(0,4);b.textContent=l.length?'저작권 없는 예시 (CC0·퍼블릭 도메인)':'예시를 찾지 못했어요';
+      box.innerHTML=l.map(function(x){return'<figure><img src="'+esc(x.thumbnail)+'" alt="'+esc(x.title||'예시')+'" loading="lazy" referrerpolicy="no-referrer"><figcaption>'+(x.foreign_landing_url?'<a href="'+esc(x.foreign_landing_url)+'" target="_blank" rel="noopener">출처</a> · ':'')+esc((x.creator||'').slice(0,20))+'</figcaption></figure>'}).join('')})
+      .catch(function(){b.disabled=false;b.textContent='다시 시도'})});
+  function pickTarget(G,ax,ay){
+    var best=null;
+    [false,true].forEach(function(fl){if(fl&&!G.f)return;G.t.forEach(function(q){var tx=fl?1-q[0]:q[0],d=Math.hypot(tx-ax,q[1]-ay);if(!best||d<best.d-1e-6)best={t:[tx,q[1]],flip:fl,d:d}})});
+    return best;
+  }
+
+  // ---------- 사물 인식 ----------
+  var KO={person:'사람',bicycle:'자전거',car:'자동차',motorcycle:'오토바이',airplane:'비행기',bus:'버스',train:'기차',truck:'트럭',boat:'배','traffic light':'신호등','fire hydrant':'소화전','stop sign':'정지 표지판','parking meter':'주차 미터기',bench:'벤치',bird:'새',cat:'고양이',dog:'개',horse:'말',sheep:'양',cow:'소',elephant:'코끼리',bear:'곰',zebra:'얼룩말',giraffe:'기린',backpack:'배낭',umbrella:'우산',handbag:'핸드백',tie:'넥타이',suitcase:'여행 가방',frisbee:'원반',skis:'스키',snowboard:'스노보드','sports ball':'공',kite:'연','baseball bat':'야구 배트','baseball glove':'야구 글러브',skateboard:'스케이트보드',surfboard:'서핑보드','tennis racket':'테니스 라켓',bottle:'병','wine glass':'와인잔',cup:'컵',fork:'포크',knife:'칼',spoon:'숟가락',bowl:'그릇',banana:'바나나',apple:'사과',sandwich:'샌드위치',orange:'오렌지',broccoli:'브로콜리',carrot:'당근','hot dog':'핫도그',pizza:'피자',donut:'도넛',cake:'케이크',chair:'의자',couch:'소파','potted plant':'화분',bed:'침대','dining table':'식탁',toilet:'변기',tv:'TV',laptop:'노트북',mouse:'마우스',remote:'리모컨',keyboard:'키보드','cell phone':'휴대폰',microwave:'전자레인지',oven:'오븐',toaster:'토스터',sink:'싱크대',refrigerator:'냉장고',book:'책',clock:'시계',vase:'꽃병',scissors:'가위','teddy bear':'곰인형','hair drier':'드라이어',toothbrush:'칫솔'};
+  var GROUP={animal:['bird','cat','dog','horse','sheep','cow','elephant','bear','zebra','giraffe'],vehicle:['bicycle','car','motorcycle','airplane','bus','train','truck','boat'],
+    food:['bottle','wine glass','cup','fork','knife','spoon','bowl','banana','apple','sandwich','orange','broccoli','carrot','hot dog','pizza','donut','cake','dining table'],
+    interior:['chair','couch','bed','toilet','tv','microwave','oven','toaster','sink','refrigerator']};
+  var FLAT=['pizza','sandwich','bowl','dining table','broccoli','hot dog','fork','knife','spoon'],DRINK=['cup','wine glass','bottle'];
+  function groupOf(l){if(l==='person')return'person';if(l==='potted plant')return'plant';for(var g in GROUP)if(GROUP[g].indexOf(l)>=0)return g;return'other'}
+  var CFG={backend:'wasm',wasmPath:'./',wasmPlatformFetch:false,modelBasePath:'models/',cacheModels:false,debug:false,async:true,warmup:'none',cacheSensitivity:0,filter:{enabled:false},
+    face:{enabled:true,detector:{modelPath:'blazeface.json',rotation:false,maxDetected:10,minConfidence:0.35,return:false},mesh:{enabled:false},iris:{enabled:false},
+      description:{enabled:false},emotion:{enabled:false},antispoof:{enabled:false},liveness:{enabled:false},attention:{enabled:false}},
+    body:{enabled:true,modelPath:'movenet-multipose.json',maxDetected:6,minConfidence:0.15},hand:{enabled:false},gesture:{enabled:false},segmentation:{enabled:false},
+    object:{enabled:true,modelPath:'centernet.json',minConfidence:0.2,maxDetected:12,iouThreshold:0.4}};
+  // 가중치: .bin이 있으면 그대로, 없으면(Claude 링크) base64로 된 .weights.json을 풀어서 씀
+  var _fetch=window.fetch?window.fetch.bind(window):null;
+  function b64w(p,o){return _fetch(p.replace(/\.bin(\?|$)/,'.weights.json$1'),o).then(function(r){if(!r.ok)throw new Error('weights');return r.json()}).then(function(j){
+      var b=atob(j.b64),u8=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u8[i]=b.charCodeAt(i);
+      return new Response(u8.buffer,{status:200,headers:{'Content-Type':'application/octet-stream'}})})}
+  if(_fetch)window.fetch=function(u,o){var p=typeof u==='string'?u:(u&&u.url)||'';
+    if(/models\/[a-z-]+\.bin(\?|$)/.test(p))return _fetch(u,o).then(function(r){return r.ok?r:b64w(p,o)},function(){return b64w(p,o)});
+    return _fetch(u,o)};
+  function safeFetch(u,o){try{return _fetch?_fetch(u,o):Promise.reject(new Error('이 브라우저에서는 인터넷 요청을 할 수 없어요.'))}catch(e){return Promise.reject(e)}}
+  var ENGINE='',human=null,humanP=null,dcan=document.createElement('canvas');
+  var MODELS_OK=[],DETERR='',WASM_CDN='https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.22.0/dist/',LOADSTEP='',LOADT0=0;
+  function make(backend,wp){var H=window.Human&&(window.Human.Human||window.Human.default||window.Human);
+    var c=JSON.parse(JSON.stringify(CFG));c.backend=backend;if(wp)c.wasmPath=wp;var h=new H(c);
+    return h.load().then(function(){if(h.tf&&h.tf.getBackend&&h.tf.getBackend()!==backend&&!(backend==='humangl'&&h.tf.getBackend()==='webgl'))throw new Error('backend '+backend+' 실패');return h})}
+  function withTimeout(p,ms,msg){return new Promise(function(res,rej){var t=setTimeout(function(){rej(new Error(msg||'timeout'))},ms);p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)})})}
+  function loadModel(){
+    if(humanP)return humanP;
+    LOADT0=Date.now();LOADSTEP='인식 엔진 파일 받는 중';
+    humanP=new Promise(function(res,rej){var s=document.createElement('script');s.src='human.js';s.onload=res;s.onerror=function(){rej(new Error('human.js 파일을 못 찾았어요'))};document.head.appendChild(s)})
+      .then(function(){LOADSTEP='빠른 엔진(wasm) 준비 중';
+        // wasm은 한 번 실패하면 같은 페이지에서 다시 못 켜므로, 파일이 있는지 먼저 확인하고 없으면 인터넷(CDN)에서 받음
+        return(_fetch?_fetch('tfjs-backend-wasm-simd.wasm',{method:'HEAD',cache:'no-store'}).then(function(r){return r.ok&&!/text\/html/.test(r.headers.get('content-type')||'')},function(){return false}):Promise.resolve(true))
+          .then(function(local){if(!local)LOADSTEP='빠른 엔진을 인터넷에서 받는 중';return withTimeout(make('wasm',local?'./':WASM_CDN),40000,'wasm')})})
+      .catch(function(e){if(/human\.js/.test(e.message))throw e;LOADSTEP='그래픽 엔진 준비 중 (처음엔 1분쯤 걸려요)';return make('humangl')})
+      .catch(function(e){if(/human\.js/.test(e.message))throw e;LOADSTEP='기본 엔진 준비 중';return make('cpu')})
+      .then(function(h){var ld=[];try{var mm=h.models.models;ld=Object.keys(mm).filter(function(k){var mo=mm[k];try{return!!(mo&&mo.executor&&mo.inputs&&mo.inputs.length)}catch(e){return false}})}catch(e){ld=['?']}
+        if(!ld.length)throw new Error(location.protocol==='file:'?'압축 푼 index.html을 바로 열면(file://) 브라우저가 모델 파일을 막아요. GitHub 링크(https://…github.io/gudo-coach/)로 열어 주세요':'models 폴더의 인식 모델 파일을 못 읽었어요. models 폴더째 업로드됐는지 확인해 주세요');
+        MODELS_OK=ld;human=h;try{ENGINE=h.tf.getBackend()}catch(e){}LOADSTEP='';return h});
+    humanP.catch(function(e){LOADSTEP='';humanP=null;console.warn('model',e)});
+    return humanP;
+  }
+  function conv(r){
+    if(r&&r.error)throw new Error(r.error);
+    return{object:(r.object||[]).map(function(o){return{label:o.label,score:o.score,b:o.boxRaw.slice()}}),
+      face:(r.face||[]).map(function(f){return{score:f.boxScore||f.score,b:f.boxRaw.slice()}}),
+      body:(r.body||[]).map(function(b){var kp={};(b.keypoints||[]).forEach(function(k){if(k.positionRaw)kp[k.part]=[k.positionRaw[0],k.positionRaw[1],k.score]});return{score:b.score,b:b.boxRaw.slice(),kp:kp}})};
+  }
+  function runDet(hm,c){return withTimeout(hm.detect(c),ENGINE==='wasm'?30000:120000,'인식 시간 초과').catch(function(){return make('cpu').then(function(h2){human=h2;humanP=Promise.resolve(h2);return h2.detect(c)})}).then(conv)}
+  function detect(src,w,h,sx,sy,sw,sh){
+    sx=sx||0;sy=sy||0;sw=sw||w;sh=sh||h;
+    return loadModel().then(function(hm){
+      var sc=Math.min(1,640/Math.max(sw,sh)),c=dcan;
+      c.width=Math.round(sw*sc);c.height=Math.round(sh*sc);c.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);
+      return runDet(hm,c);
+    });
+  }
+  // 작은 피사체용: 사진을 겹치는 4조각으로 나눠 다시 찾고 원래 좌표로 합침
+  function detectTiled(src,w,h){
+    var tw=w*0.6,th=h*0.6,tiles=[[0,0],[w-tw,0],[0,h-th],[w-tw,h-th]],all={object:[],face:[],body:[]};
+    function map(b,t){return[(t[0]+b[0]*tw)/w,(t[1]+b[1]*th)/h,b[2]*tw/w,b[3]*th/h]}
+    return tiles.reduce(function(p,t){return p.then(function(){return detect(src,w,h,t[0],t[1],tw,th).then(function(r){
+      r.object.forEach(function(o){o.b=map(o.b,t);all.object.push(o)});r.face.forEach(function(f){f.b=map(f.b,t);all.face.push(f)});
+      r.body.forEach(function(b){b.b=map(b.b,t);for(var k in b.kp){var q=b.kp[k];b.kp[k]=[(t[0]+q[0]*tw)/w,(t[1]+q[1]*th)/h,q[2]]}all.body.push(b)})})})},Promise.resolve()).then(function(){
+      // 겹치는 상자 정리
+      function nms(list){list.sort(function(a,b){return b.score-a.score});var out=[];list.forEach(function(o){if(!out.some(function(k){return(k.label||'')===(o.label||'')&&iou(k.b,o.b)>0.4}))out.push(o)});return out}
+      return{object:nms(all.object),face:nms(all.face),body:nms(all.body)};
+    });
+  }
+  function iou(a,b){var x0=Math.max(a[0],b[0]),y0=Math.max(a[1],b[1]),x1=Math.min(a[0]+a[2],b[0]+b[2]),y1=Math.min(a[1]+a[3],b[1]+b[3]),i=Math.max(0,x1-x0)*Math.max(0,y1-y0);return i/(a[2]*a[3]+b[2]*b[3]-i||1)}
+  if(location.protocol==='file:')setTimeout(function(){err('지금 압축 푼 파일을 바로 열었어요(file://). 이렇게 열면 브라우저 보안 때문에 사람·사물 인식 모델을 못 읽어요. GitHub에 올린 링크로 열어 주세요.')},100);
+  setTimeout(function(){loadModel()},300);
+
+  function box(b){var x0=clamp(b[0],0,1),y0=clamp(b[1],0,1),x1=clamp(b[0]+b[2],0,1),y1=clamp(b[1]+b[3],0,1);return{x:x0,y:y0,w:x1-x0,h:y1-y0}}
+  function pickSubject(det,prefer){
+    if(!det)return null;
+    var raw=det.object.map(function(o){return{label:o.label,score:o.score,b:o.b,kind:o.kind,ko:o.ko,kp:o.kp,ai:o.ai,cen:o.cen}});
+    // MoveNet이 찾은 사람: 겹치는 CenterNet 사람에 관절을 붙이고, 없으면 사람으로 추가
+    (det.body||[]).forEach(function(bd){
+      var good=0;for(var k in bd.kp)if(bd.kp[k][2]>0.3)good++;
+      if(bd.score<0.2||good<5)return;
+      var m=null;raw.forEach(function(o){if(o.label==='person'&&iou(o.b,bd.b)>0.3&&(!m||iou(o.b,bd.b)>iou(m.b,bd.b)))m=o});
+      if(m){m.kp=bd.kp;m.score=Math.max(m.score,Math.min(0.9,bd.score+0.15))}
+      else raw.push({label:'person',score:Math.min(0.9,bd.score+0.15),b:bd.b,kp:bd.kp});
+    });
+    var objs=raw.map(function(o){var b=box(o.b);return{label:o.label,ko:o.ko||KO[o.label]||o.label,g:o.kind||groupOf(o.label),score:o.score,x:b.x,y:b.y,w:b.w,h:b.h,a:b.w*b.h,kp:o.kp||null,ai:!!o.ai,cen:o.cen||null}})
+      .filter(function(o){return o.score>=(o.label==='person'?(o.kp||o.ai?0.25:o.h>o.w*1.4&&o.w*o.h>0.012?0.3:0.5):0.3)&&o.a>=(o.ai?0.0008:0.003)}); // 관절이 안 잡힌 '사람'은 확신이 높을 때만 (손가락·무당벌레를 사람으로 보는 것 방지)
+    // 사람과 겹친 엉뚱한 사물(말·의자 등)은 사람을 잘못 본 것이라 지움
+    var ppl=objs.filter(function(o){return o.g==='person'});
+    objs=objs.filter(function(o){if(o.g==='person'||o.ai)return true;
+      return!ppl.some(function(p){var x0=Math.max(o.x,p.x),y0=Math.max(o.y,p.y),x1=Math.min(o.x+o.w,p.x+p.w),y1=Math.min(o.y+o.h,p.y+p.h),i=Math.max(0,x1-x0)*Math.max(0,y1-y0);
+        return i/(o.a+p.a-i)>0.35||(i/o.a>0.7&&o.a>p.a*0.3)})});
+    // 확신이 낮은데 장면과 어울리지 않는 이름(야구 글러브·연·브로콜리 등)은 지움
+    var RARE=['baseball glove','baseball bat','kite','frisbee','skis','snowboard','sports ball','surfboard','skateboard','tennis racket','broccoli','hot dog','carrot','toothbrush','hair drier','scissors','tie','parking meter','fire hydrant','stop sign','mouse','remote','keyboard','horse','sheep','cow','elephant','bear','zebra','giraffe','donut','orange','banana','apple','sandwich','pizza','cake'];
+    objs=objs.filter(function(o){return o.ai||RARE.indexOf(o.label)<0||o.score>=0.5});
+    objs.forEach(function(o){if((o.label==='cat'||o.label==='dog')&&o.score<0.6)o.ko='반려동물'});
+    if(!objs.length)return{none:true,objs:[]};
+    var W={person:1.3,animal:1.2,vehicle:1,food:1,plant:0.9,interior:0.6,other:0.9};
+    objs.forEach(function(o){var e=0.015,n=(o.x<e)+(o.y<e)+(o.x+o.w>1-e)+(o.y+o.h>1-e);o.w8=o.score*Math.sqrt(o.a)*(W[o.g]||1)*(BIGBG.indexOf(o.label)>=0?0.3:1)*(n>=2&&o.a<0.5?0.6:1)*(prefer&&o.label===prefer?1.6:1)});
+    objs.sort(function(a,b){return b.w8-a.w8});
+    var main=objs[0],kind=main.g,members=[main];
+    if(kind==='person')members=objs.filter(function(o){return o.g==='person'&&o.a>=main.a*0.3});
+    var x0=1,y0=1,x1=0,y1=0;members.forEach(function(o){x0=Math.min(x0,o.x);y0=Math.min(y0,o.y);x1=Math.max(x1,o.x+o.w);y1=Math.max(y1,o.y+o.h)});
+    var bb={x:x0,y:y0,w:x1-x0,h:y1-y0,a:(x1-x0)*(y1-y0)};
+    var faces=[];
+    if(kind==='person')faces=det.face.map(function(f){var b=box(f.b);b.score=f.score;return b}).filter(function(f){
+      if(f.score<0.6)return false;var fx=f.x+f.w/2,fy=f.y+f.h/2;
+      return members.some(function(o){return fx>=o.x&&fx<=o.x+o.w&&fy>=o.y&&fy<=o.y+o.h*0.6});});
+    var ax=bb.x+bb.w/2,ay=bb.y+bb.h/2,anchorName=main.ko;
+    var kpEye=null;
+    if(kind==='person'){var ey=[];members.forEach(function(o){var k=o.kp;if(!k)return;var e=[k.leftEye,k.rightEye].filter(function(q){return q&&q[2]>0.3});
+      if(e.length)ey.push([e.reduce(function(s,q){return s+q[0]},0)/e.length,e.reduce(function(s,q){return s+q[1]},0)/e.length])});
+      if(ey.length)kpEye=[ey.reduce(function(s,q){return s+q[0]},0)/ey.length,ey.reduce(function(s,q){return s+q[1]},0)/ey.length]}
+    if(kind==='person'){
+      if(kpEye){ax=members.length>1?bb.x+bb.w/2:kpEye[0];ay=kpEye[1]}
+      else if(faces.length){ax=0;ay=0;faces.forEach(function(f){ax+=f.x+f.w/2;ay+=f.y+f.h*0.36});ax/=faces.length;ay/=faces.length;if(members.length>1)ax=bb.x+bb.w/2}
+      else ay=bb.y+bb.h*(bb.h/Math.max(bb.w,0.01)>1.3?0.07:0.18);
+      anchorName='눈';
+    }else if(kind==='animal'){ay=bb.y+bb.h*0.3;anchorName=main.ko+'의 눈'}
+    else if(main.cen&&members.length===1){ax=main.cen[0];ay=main.cen[1]}
+    return{kind:kind,main:main,members:members,bb:bb,faces:faces,objs:objs,ax:clamp(ax,0,1),ay:clamp(ay,0,1),anchorName:anchorName,eye:kind==='person'||kind==='animal'};
+  }
+  function autoGuide(sub){
+    if(!sub||sub.none)return'horizon';
+    var o=sub.objs,hasFood=o.some(function(x){return x.g==='food'&&x.label!=='dining table'}),hasPerson=o.some(function(x){return x.g==='person'});
+    if(hasPerson&&hasFood&&(sub.kind==='person'||sub.kind==='food'))return'foryou';
+    if(sub.kind==='person'){var b=sub.bb,full=b.y+b.h<0.985&&b.h>0.55;
+      var fc=sub.faces[0];if(sub.members.length===2)return'couple';if(sub.members.length>=3)return'triangle';
+      if(fc&&fc.h>0.25)return'closeup';if(full)return'fullbody';if(b.a<0.12&&b.h>b.w*1.5)return'tshape';return'portrait'}
+    if(sub.kind==='food'){
+      var foods=o.filter(function(x){return x.g==='food'&&x.label!=='dining table'}),drink=foods.some(function(x){return DRINK.indexOf(x.label)>=0}),
+        other=foods.some(function(x){return DRINK.indexOf(x.label)<0&&['fork','knife','spoon'].indexOf(x.label)<0});
+      if(drink&&other)return'lshape';if(FLAT.indexOf(sub.main.label)>=0||foods.length>=3)return'square';return'thirds'}
+    if(sub.kind==='vehicle')return'diagonal';
+    if(sub.kind==='interior')return'vanish';
+    if(sub.kind==='plant')return'center';
+    return'thirds';
+  }
+
+  // ---------- 이미지 기본 분석 ----------
+  function analyze(img){
+    var S=200,sc=S/Math.max(img.naturalWidth,img.naturalHeight);
+    var w=Math.max(8,Math.round(img.naturalWidth*sc)),h=Math.max(8,Math.round(img.naturalHeight*sc));
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    var ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);
+    var d=ctx.getImageData(0,0,w,h).data,n=w*h,i,p,y,xx;
+    var g=new Float32Array(n),R=new Float32Array(n),G=new Float32Array(n),B=new Float32Array(n);
+    var mr=0,mg=0,mb=0,mL=0,dark=0,bright=0;
+    for(i=0;i<n;i++){R[i]=d[i*4];G[i]=d[i*4+1];B[i]=d[i*4+2];
+      g[i]=0.299*R[i]+0.587*G[i]+0.114*B[i];mr+=R[i];mg+=G[i];mb+=B[i];mL+=g[i];
+      if(g[i]<20)dark++;if(g[i]>240)bright++}
+    mr/=n;mg/=n;mb/=n;mL/=n;dark/=n;bright/=n;
+    var cd=new Float32Array(n),maxcd=1;
+    for(i=0;i<n;i++){cd[i]=Math.sqrt((R[i]-mr)*(R[i]-mr)+(G[i]-mg)*(G[i]-mg)+(B[i]-mb)*(B[i]-mb));if(cd[i]>maxcd)maxcd=cd[i]}
+    var gx=new Float32Array(n),gy=new Float32Array(n),mag=new Float32Array(n),maxmag=1,lapSum=0,lapSq=0,lapN=0;
+    for(y=1;y<h-1;y++)for(xx=1;xx<w-1;xx++){
+      p=y*w+xx;
+      var sx=-g[p-w-1]-2*g[p-1]-g[p+w-1]+g[p-w+1]+2*g[p+1]+g[p+w+1];
+      var sy=-g[p-w-1]-2*g[p-w]-g[p-w+1]+g[p+w-1]+2*g[p+w]+g[p+w+1];
+      gx[p]=sx;gy[p]=sy;mag[p]=Math.sqrt(sx*sx+sy*sy);if(mag[p]>maxmag)maxmag=mag[p];
+      var lap=g[p-1]+g[p+1]+g[p-w]+g[p+w]-4*g[p];lapSum+=lap;lapSq+=lap*lap;lapN++}
+    var lapVar=lapSq/lapN-Math.pow(lapSum/lapN,2);
+    var sal=new Float32Array(n),tot=0,cx=0,cy=0,edgeMass=0;
+    for(y=0;y<h;y++)for(xx=0;xx<w;xx++){p=y*w+xx;
+      var s=cd[p]/maxcd*0.6+mag[p]/maxmag*0.4;s=s*s;sal[p]=s;tot+=s;cx+=s*xx;cy+=s*y;
+      if(xx<w*0.05||xx>w*0.95||y<h*0.05||y>h*0.95)edgeMass+=s}
+    tot=tot||1;cx=cx/tot/w;cy=cy/tot/h;edgeMass/=tot;
+    var sorted=Float32Array.from(sal).sort(),top=0;
+    for(i=Math.floor(n*0.85);i<n;i++)top+=sorted[i];
+    var sw=0,sd=0,strong=0,near=0;
+    for(p=0;p<n;p++){if(mag[p]>0.25*maxmag){strong++;
+      var a=(((Math.atan2(gy[p],gx[p])*180/Math.PI+90)%180)+180)%180,dv=(((a+45)%90)+90)%90-45;
+      if(Math.abs(dv)<=10){near++;sw+=mag[p];sd+=mag[p]*dv}}}
+    var tiltOK=strong>60&&near/strong>0.2;
+    return{cx:cx,cy:cy,edgeMass:edgeMass,focus:top/tot,tiltOK:tiltOK,tilt:tiltOK?sd/sw:0,lapVar:lapVar,mL:mL,dark:dark,bright:bright,
+      w:w,h:h,R:R,G:G,B:B,g:g,gx:gx,gy:gy,mag:mag,maxmag:maxmag,sal:sal};
+  }
+
+  // 기준점(cx,cy)을 목표(tx,ty)에 두는 크롭. keep 영역은 잘리지 않게, 작은 피사체는 키움
+  function keepBox(sub,ay,T){
+    var b=sub.bb,y1=b.y+b.h;
+    if(sub.kind==='person')y1=Math.min(y1,ay+Math.max(0.2,(ay-b.y)*2.5));
+    var c0=T(b.x,b.y),c1=T(b.x+b.w,y1);
+    return{x0:Math.max(0,Math.min(c0[0],c1[0])-0.02),y0:Math.max(0,Math.min(c0[1],c1[1])-0.02),x1:Math.min(1,Math.max(c0[0],c1[0])+0.02),y1:Math.min(1,Math.max(c0[1],c1[1])+0.02)};
+  }
+  function planCrop(cx,cy,tx,ty,keep,area){
+    tx=clamp(tx,0.05,0.95);ty=clamp(ty,0.05,0.95);
+    var s=Math.min(1,cx/tx,(1-cx)/(1-tx),cy/ty,(1-cy)/(1-ty)),sMin=0.6,zoomIn=false;
+    if(keep){if(area<0.08){var sz=clamp(Math.sqrt(area/0.2),0.4,1);if(sz<s){s=sz;zoomIn=true}sMin=0.4}
+      s=Math.max(s,keep.x1-keep.x0,keep.y1-keep.y0)}
+    s=clamp(Math.max(s,sMin),0,1);
+    var x0=cx-tx*s,y0=cy-ty*s;
+    if(keep){x0=clamp(x0,keep.x1-s,keep.x0);y0=clamp(y0,keep.y1-s,keep.y0)}
+    return{s:s,x0:clamp(x0,0,1-s),y0:clamp(y0,0,1-s),zoomIn:zoomIn};
+  }
+
+  // ---------- 이 사진에서 찾은 구도 (고정 템플릿이 아니라 사진마다 실제 위치를 찾음) ----------
+  // 1) 선 찾기: 기울기 방향을 쓰는 허프 변환으로 실제 직선 조각(난간·길·수평선·기둥)을 찾음
+  function findLines(img,S0){
+    var S=S0||360,sc=S/Math.max(img.naturalWidth,img.naturalHeight),w=Math.max(16,Math.round(img.naturalWidth*sc)),h=Math.max(16,Math.round(img.naturalHeight*sc));
+    var c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+    var d=x.getImageData(0,0,w,h).data,n=w*h,g=new Float32Array(n),i,p,X,Y;
+    for(i=0;i<n;i++)g[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+    // 살짝 흐리게 해서 잎·꽃 같은 잔무늬를 줄임
+    var b=new Float32Array(n);for(Y=1;Y<h-1;Y++)for(X=1;X<w-1;X++){p=Y*w+X;b[p]=(g[p]*4+g[p-1]*2+g[p+1]*2+g[p-w]*2+g[p+w]*2+g[p-w-1]+g[p-w+1]+g[p+w-1]+g[p+w+1])/16}
+    var mag=new Float32Array(n),ang=new Float32Array(n),ms=[];
+    for(Y=2;Y<h-2;Y++)for(X=2;X<w-2;X++){p=Y*w+X;
+      var sx=-b[p-w-1]-2*b[p-1]-b[p+w-1]+b[p-w+1]+2*b[p+1]+b[p+w+1],sy=-b[p-w-1]-2*b[p-w]-b[p-w+1]+b[p+w-1]+2*b[p+w]+b[p+w+1];
+      mag[p]=Math.sqrt(sx*sx+sy*sy);ang[p]=Math.atan2(sy,sx);if(mag[p]>8)ms.push(mag[p])}
+    ms.sort(function(a,c2){return a-c2});var thr=Math.max(18,ms.length?ms[Math.floor(ms.length*0.6)]:18);
+    // 가는 선만 남기기(비최대 억제)
+    var pts=[];
+    for(Y=2;Y<h-2;Y++)for(X=2;X<w-2;X++){p=Y*w+X;var m=mag[p];if(m<thr)continue;
+      var a=ang[p],dx=Math.round(Math.cos(a)),dy=Math.round(Math.sin(a));
+      if(m<mag[p+dy*w+dx]||m<=mag[p-dy*w-dx])continue;
+      var th=a<0?a+Math.PI:a;if(th>=Math.PI)th-=Math.PI;pts.push([X,Y,th])}
+    var NT=180,diag=Math.ceil(Math.hypot(w,h)),NR=2*diag+1,acc=new Float32Array(NT*NR),cs=new Float32Array(NT),sn=new Float32Array(NT);
+    for(i=0;i<NT;i++){cs[i]=Math.cos(i*Math.PI/NT);sn[i]=Math.sin(i*Math.PI/NT)}
+    pts.forEach(function(q){var t0=Math.round(q[2]*NT/Math.PI);for(var k=-3;k<=3;k++){var t=(t0+k+NT)%NT,r=Math.round(q[0]*cs[t]+q[1]*sn[t])+diag;if(r>=0&&r<NR)acc[t*NR+r]+=1}});
+    var minV=Math.max(16,Math.min(w,h)*0.09),peaks=[];
+    for(var it=0;it<40;it++){var best=0,bi=-1;for(i=0;i<acc.length;i++)if(acc[i]>best){best=acc[i];bi=i}
+      if(best<minV)break;var bt=Math.floor(bi/NR),br=bi%NR;peaks.push([bt,br-diag]);
+      for(var tt=-6;tt<=6;tt++)for(var rr=-8;rr<=8;rr++){var t2=bt+tt,r2=br+rr;if(t2<0){t2+=NT;r2=NR-1-r2}if(t2>=NT){t2-=NT;r2=NR-1-r2}if(r2>=0&&r2<NR)acc[t2*NR+r2]=0}}
+    var segs=[];
+    peaks.forEach(function(pk){var t=pk[0],ct=cs[t],st=sn[t],tl=t*Math.PI/NT,on=[],hv=t<6||t>NT-6||Math.abs(t-NT/2)<6,gap=diag*(hv?0.12:0.035);
+      pts.forEach(function(q){if(Math.abs(q[0]*ct+q[1]*st-pk[1])<1.6){var da=Math.abs(q[2]-tl);da=Math.min(da,Math.PI-da);if(da<0.2)on.push(-q[0]*st+q[1]*ct)}});
+      if(on.length<minV*0.7)return;on.sort(function(a,c2){return a-c2});
+      var s0=on[0],bs=0,be=0,bc=0,cnt=1,cs0=on[0];
+      for(var k=1;k<=on.length;k++){if(k===on.length||on[k]-on[k-1]>gap){var L=on[k-1]-cs0;if(L>be-bs){bs=cs0;be=on[k-1];bc=cnt}if(k<on.length){cs0=on[k];cnt=1}}else cnt++}
+      var len=be-bs;if(len<diag*0.12||bc/len<(hv?0.3:0.45))return;
+      var x1=pk[1]*ct-bs*st,y1=pk[1]*st+bs*ct,x2=pk[1]*ct-be*st,y2=pk[1]*st+be*ct;
+      var dg=Math.atan2(y2-y1,x2-x1)*180/Math.PI;if(dg>90)dg-=180;if(dg<=-90)dg+=180;
+      segs.push({x1:x1/w,y1:y1/h,x2:x2/w,y2:y2/h,len:len/diag,lenW:len/w,lenH:len/h,ang:dg,cnt:bc,den:bc/len})});
+    segs.sort(function(a,c2){return c2.len-a.len});
+    return{segs:segs,w:w,h:h};
+  }
+
+  // 2) 황금나선: 큰 정사각형부터 안쪽으로 감기는 나선 (8가지 방향)
+  var PHI=(1+Math.sqrt(5))/2,SPIRAL=(function(){
+    var r={x:0,y:0,w:PHI,h:1},pts=[],sq=[],dirs=['L','T','R','B'];
+    for(var k=0;k<11;k++){var D=dirs[k%4],s,cx,cy,a0;
+      if(D==='L'){s=r.h;sq.push([r.x+s,r.y,r.x+s,r.y+r.h]);cx=r.x+s;cy=r.y+s;a0=Math.PI;r={x:r.x+s,y:r.y,w:r.w-s,h:r.h}}
+      else if(D==='T'){s=r.w;sq.push([r.x,r.y+s,r.x+r.w,r.y+s]);cx=r.x;cy=r.y+s;a0=1.5*Math.PI;r={x:r.x,y:r.y+s,w:r.w,h:r.h-s}}
+      else if(D==='R'){s=r.h;sq.push([r.x+r.w-s,r.y,r.x+r.w-s,r.y+r.h]);cx=r.x+r.w-s;cy=r.y;a0=0;r={x:r.x,y:r.y,w:r.w-s,h:r.h}}
+      else{s=r.w;sq.push([r.x,r.y+r.h-s,r.x+r.w,r.y+r.h-s]);cx=r.x+s;cy=r.y+r.h-s;a0=0.5*Math.PI;r={x:r.x,y:r.y,w:r.w,h:r.h-s}}
+      for(var j=0;j<=12;j++){if(k&&!j)continue;var a=a0+j/12*Math.PI/2;pts.push([(cx+s*Math.cos(a))/PHI,cy+s*Math.sin(a)])}}
+    return{pts:pts,sq:sq.map(function(l){return[l[0]/PHI,l[1],l[2]/PHI,l[3]]}),eye:[(r.x+r.w/2)/PHI,r.y+r.h/2]};
+  })();
+  function spiralVariant(fx,fy,tr){
+    function T(q){var u=q[0],v=q[1];if(tr){var t=u;u=v;v=t}return[fx?1-u:u,fy?1-v:v]}
+    return{pts:SPIRAL.pts.map(T),sq:SPIRAL.sq.slice(0,6).map(function(l){var a=T([l[0],l[1]]),c=T([l[2],l[3]]);return[a[0],a[1],c[0],c[1]]}),eye:T(SPIRAL.eye),start:T(SPIRAL.pts[0]),tr:tr}
+  }
+  function posName(x,y){var h=x<0.4?'왼쪽':x>0.6?'오른쪽':'가운데',v=y<0.4?'위':y>0.6?'아래':'';return h==='가운데'?(v?'가운데 '+v:'한가운데'):h+(v?' '+v:'')}
+
+  // 같은 물건 중복·식탁처럼 큰 배경·다른 상자 안에 든 것을 빼고, 눈에 보이는 개별 피사체만
+  var BIGBG=['dining table','couch','bed','bench','refrigerator','oven','tv','car','bus','train','truck','boat','airplane'];
+  function distinctItems(objs){
+    var L=(objs||[]).filter(function(o){return BIGBG.indexOf(o.label)<0&&o.a<0.35&&o.a>0.002}).slice().sort(function(p,q){return q.score-p.score}),out=[];
+    L.forEach(function(o){if(out.some(function(k){var x0=Math.max(o.x,k.x),y0=Math.max(o.y,k.y),x1=Math.min(o.x+o.w,k.x+k.w),y1=Math.min(o.y+o.h,k.y+k.h),i=Math.max(0,x1-x0)*Math.max(0,y1-y0);return i/(o.a+k.a-i)>0.3||i/Math.min(o.a,k.a)>0.7}))return;out.push(o)});
+    return out}
+  function goodTriangle(P,areas){var A=Math.abs((P[1][0]-P[0][0])*(P[2][1]-P[0][1])-(P[2][0]-P[0][0])*(P[1][1]-P[0][1]))/2;
+    if(areas&&Math.min.apply(null,areas)<Math.max.apply(null,areas)*0.12)return 0; // 크기 차이가 너무 크면 삼각형으로 안 읽힘
+    for(var i=0;i<3;i++){var a=P[i],b=P[(i+1)%3],c=P[(i+2)%3],v1=[b[0]-a[0],b[1]-a[1]],v2=[c[0]-a[0],c[1]-a[1]],cs=(v1[0]*v2[0]+v1[1]*v2[1])/((Math.hypot(v1[0],v1[1])*Math.hypot(v2[0],v2[1]))||1);if(Math.acos(clamp(cs,-1,1))<0.35)return 0} // 20° 미만 뾰족한 삼각형 제외
+    return A}
+  // 3) 사진 한 장을 보고 들어있는 구도를 모두 찾음. 각 구도는 실제 위치에 그릴 선(d: 찾은 것, s: 기준선)과
+  //    맞출 점(anchor → t), 얼마나 뚜렷한지(fit)를 가짐
+  function findComps(st,sub,bg){
+    var out=[],has=sub&&!sub.none,aspect=st.w/st.h;
+    // 사람·피사체 몸 위의 선(머리카락·옷 주름)은 구도선이 아니므로 뺌
+    var pbox=has?(sub.objs||[]).filter(function(o){return o.g==='person'||o.label==='person'||sub.members.indexOf(o)>=0}).map(function(o){return[o.x-0.01,o.y-0.01,o.x+o.w+0.01,o.y+o.h+0.01]}):[];
+    var L=((st.lines&&st.lines.segs)||[]).filter(function(s){var inn=0;for(var k=0;k<=10;k++){var x=s.x1+(s.x2-s.x1)*k/10,y=s.y1+(s.y2-s.y1)*k/10;if(pbox.some(function(b){return x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]}))inn++}return inn<=5});
+    // 픽셀 단위 좌우 거울 닮음 (대각선 사진이 대칭으로 잘못 잡히지 않게)
+    var sym2=(function(){var ax0=Math.round((bg.symX||0.5)*st.w),w=st.w,h=st.h,a=0,b=0,aa=0,bb2=0,ab=0,k=0;for(var y=0;y<h;y+=2)for(var x=1;x<Math.min(ax0,w-ax0);x+=2){var u=st.g[y*w+ax0-x],v=st.g[y*w+ax0+x];a+=u;b+=v;aa+=u*u;bb2+=v*v;ab+=u*v;k++}
+      if(!k)return 0;var cv=ab/k-a/k*b/k;return cv/Math.sqrt(Math.max(1e-9,(aa/k-a*a/k/k)*(bb2/k-b*b/k/k)))})();
+    var ax=has?sub.ax:st.cx,ay=has?sub.ay:st.cy,an=has?(sub.anchorName==='눈'?'인물의 눈':sub.anchorName):'눈에 띄는 중심';
+    var bb=has?sub.bb:null;
+    function add(c){c.fit=clamp(c.fit,0,1);if(c.fit>=0.3)out.push(c)}
+    function D(a,b){return Math.hypot((a[0]-b[0])*Math.max(1,aspect),(a[1]-b[1])*Math.max(1,1/aspect))}
+    var Y='y';// 찾은 선은 노란색으로 그림
+    function seg(s,k){return{l:[s.x1,s.y1,s.x2,s.y2],k:k||Y}}
+    function extend(s){ // 직선을 화면 끝까지 늘림
+      var dx=s.x2-s.x1,dy=s.y2-s.y1,ts=[];
+      if(Math.abs(dx)>1e-6){ts.push((0-s.x1)/dx,(1-s.x1)/dx)}if(Math.abs(dy)>1e-6){ts.push((0-s.y1)/dy,(1-s.y1)/dy)}
+      var ok=ts.map(function(t){return[s.x1+dx*t,s.y1+dy*t,t]}).filter(function(q){return q[0]>=-1e-6&&q[0]<=1+1e-6&&q[1]>=-1e-6&&q[1]<=1+1e-6});
+      ok.sort(function(a,b){return a[2]-b[2]});return ok.length>=2?[ok[0][0],ok[0][1],ok[ok.length-1][0],ok[ok.length-1][1]]:[s.x1,s.y1,s.x2,s.y2]}
+    function distToLine(s,px,py){var dx=(s.x2-s.x1)*st.w,dy=(s.y2-s.y1)*st.h,l=Math.hypot(dx,dy)||1;return Math.abs((px-s.x1)*st.w*dy-(py-s.y1)*st.h*dx)/l/Math.hypot(st.w,st.h)}
+    var thirds=[[1/3,1/3],[2/3,1/3],[1/3,2/3],[2/3,2/3]],phis=[[0.382,0.382],[0.618,0.382],[0.382,0.618],[0.618,0.618]];
+    function nearest(arr,p){var b=null;arr.forEach(function(q){var d=D(q,p);if(!b||d<b.d)b={p:q,d:d}});return b}
+
+    // 3분할: 실제로 주인공이 놓인 교차점만
+    var nt=nearest(thirds,[ax,ay]);
+    add({id:'thirds',g:'thirds',n:'3분할 · '+posName(nt.p[0],nt.p[1])+' 교차점',fit:1-nt.d/0.2,anchor:[ax,ay],t:nt.p,an:an,
+      desc:jo(an,'이','가')+' 3분할의 '+posName(nt.p[0],nt.p[1])+' 교차점'+(nt.d<0.06?'에 정확히 있어요':' 가까이에 있어요')+'.',
+      s:[{l:[1/3,0,1/3,1],d:1},{l:[2/3,0,2/3,1],d:1},{l:[0,1/3,1,1/3],d:1},{l:[0,2/3,1,2/3],d:1},{c:[nt.p[0],nt.p[1],0.035],k:'g'}]});
+    // 황금비 격자
+    var np=nearest(phis,[ax,ay]);
+    if(np.d<nt.d-0.015)add({id:'phi',g:'golden',n:'황금비 격자 · '+posName(np.p[0],np.p[1]),fit:1-np.d/0.2,anchor:[ax,ay],t:np.p,an:an,
+      desc:jo(an,'이','가')+' 3분할보다 안쪽인 황금비(0.382·0.618) 교차점에 있어요.',
+      s:[{l:[0.382,0,0.382,1],d:1},{l:[0.618,0,0.618,1],d:1},{l:[0,0.382,1,0.382],d:1},{l:[0,0.618,1,0.618],d:1},{c:[np.p[0],np.p[1],0.035],k:'g'}]});
+    // 황금나선: 8방향 중 주인공(나선의 눈)과 화면 흐름에 가장 맞는 것
+    var bestS=null;
+    [0,1].forEach(function(tr){[0,1].forEach(function(fx){[0,1].forEach(function(fy){
+      var v=spiralVariant(fx,fy,tr),d=D(v.eye,[ax,ay]);
+      // 나선 큰 호를 따라 눈에 띄는 것들이 있으면 가산
+      var sum=0,k=0;v.pts.slice(0,26).forEach(function(q){var X=Math.min(st.w-1,Math.max(0,Math.round(q[0]*(st.w-1)))),Yy=Math.min(st.h-1,Math.max(0,Math.round(q[1]*(st.h-1))));sum+=st.sal[Yy*st.w+X];k++});
+      var mean=0;for(var i=0;i<st.sal.length;i+=7)mean+=st.sal[i];mean/=Math.ceil(st.sal.length/7);
+      var flow=clamp((sum/k/(mean||1e-6)-1)/3,0,0.15),natural=(tr?aspect<1:aspect>=1)?0:-0.06;
+      var f=1-d/0.28+flow+natural;if(!bestS||f>bestS.f)bestS={v:v,f:f,d:d}})})});
+    if(bestS){var v=bestS.v,s0=v.start;
+      add({id:'spiral',g:'golden',n:'황금나선 · '+posName(s0[0],s0[1])+'에서 '+posName(v.eye[0],v.eye[1])+'로',fit:bestS.f,anchor:[ax,ay],t:v.eye,an:an,
+        desc:(v.tr?'세로':'가로')+'형 황금나선이 '+posName(s0[0],s0[1])+' 모서리에서 시작해 '+posName(v.eye[0],v.eye[1])+'의 '+jo(an,'으로','로')+' 감겨 들어가요.',
+        s:v.sq.map(function(l){return{l:l,d:1}}).concat([{p:v.pts,k:'g'}])})}
+    // 중앙·좌우 대칭
+    var cx=Math.abs(ax-0.5);
+    if(cx<0.12)add({id:'center',g:'center',n:'중앙 배치',fit:(1-cx/0.12)*(0.65+0.35*clamp((Math.min(bg.sym,sym2+0.2)-0.3)/0.5,0,1)),anchor:[ax,ay],t:[0.5,ay],an:an,
+      desc:jo(an,'이','가')+' 화면 한가운데에 있어 정면성과 안정감이 강해요.'+(bg.sym>0.6&&sym2>0.45?' 배경도 좌우가 비슷해 대칭이 살아요.':''),
+      s:[{l:[0.5,0,0.5,1],d:1},{c:[0.5,ay,0.035],k:'g'}]});
+    if(bg.sym>0.55&&sym2>0.45){var ax2=bg.symX||0.5;add({id:'sym',g:'center',n:'좌우 대칭',fit:Math.min(bg.sym,sym2+0.2)-0.1,anchor:[ax2,0.5],t:[0.5,0.5],an:'대칭축',
+      desc:'왼쪽과 오른쪽 밝기 배치가 거울처럼 비슷해요 (대칭 '+Math.round(bg.sym*100)+'%). 대칭축을 화면 정가운데에 맞추면 단정해져요.',
+      s:[{l:[0.5,0,0.5,1],d:1}],d0:[{l:[ax2,0.02,ax2,0.98],k:Y}]})}
+
+    // 선 구도들
+    var hz=L.filter(function(s){return Math.abs(s.ang)<6&&s.lenW>0.45}),vt=L.filter(function(s){return Math.abs(Math.abs(s.ang)-90)<6&&s.lenH>0.3}),
+      dg=L.filter(function(s){var a=Math.abs(s.ang);return a>=12&&a<=78&&s.len>0.18});
+    if(hz.length){var hl=hz[0],ly=(hl.y1+hl.y2)/2,cand=[1/3,2/3],ny=Math.abs(ly-1/3)<Math.abs(ly-2/3)?1/3:2/3,dd=Math.abs(ly-ny);
+      var mid=Math.abs(ly-0.5)<0.05;
+      add({id:'horizon',g:'horizon',n:'가로선 · '+(mid?'가운데':ny<0.5?'위 1/3':'아래 1/3')+' 근처',fit:Math.min(1,hl.lenW)*(mid?0.55:1-dd/0.2),anchor:[has?ax:0.5,ly],t:[has?ax:0.5,mid&&bg.sym>0.6?0.5:ny],an:'가로선',
+        desc:'화면을 가로지르는 선(난간·수평선·기차·물가)이 '+Math.round(ly*100)+'% 높이에 있어요.'+(mid?' 정확히 반으로 가르면 밋밋해 보일 수 있어요 — 3분할선 쪽으로 옮겨보세요.':dd<0.05?' 3분할선에 잘 맞아 안정적이에요.':''),
+        s:[{l:[0,ny,1,ny],d:1}],d0:hz.slice(0,3).map(function(s){return seg(s)})})}
+    if(vt.length>=2){var xs=vt.map(function(s){return(s.x1+s.x2)/2}).sort(function(a,b){return a-b}),spread=xs[xs.length-1]-xs[0];
+      if(spread>0.25)add({id:'vert',g:'frame',n:'세로선 반복 '+vt.length+'개',fit:Math.min(1,0.35+vt.length*0.12),anchor:[ax,ay],t:nt.p,an:an,
+        desc:'나무·기둥 같은 세로선 '+vt.length+'개가 리듬을 만들어요. 카메라를 수평으로 들어 세로선이 기울지 않게 하면 깔끔해요.',
+        s:[],d0:vt.slice(0,6).map(function(s){return seg(s)})})}
+    if(dg.length){var g0=dg[0],e=extend(g0),up=(g0.y2-g0.y1)*(g0.x2-g0.x1)<0;
+      var corner=Math.min(Math.hypot(e[0]-0,e[1]-(up?1:0))+Math.hypot(e[2]-1,e[3]-(up?0:1)),Math.hypot(e[0]-1,e[1]-(up?0:1))+Math.hypot(e[2]-0,e[3]-(up?1:0)));
+      add({id:'diagonal',g:'diagonal',n:'대각선 · '+(up?'왼쪽 아래 → 오른쪽 위':'왼쪽 위 → 오른쪽 아래'),fit:Math.min(0.92,g0.len*1.5+0.12),anchor:[ax,ay],t:has?nt.p:[ax,ay],an:an,
+        desc:'약 '+Math.round(Math.abs(g0.ang))+'° 기울어진 긴 선이 화면을 '+(up?'오른쪽 위로':'오른쪽 아래로')+' 가로질러 움직임을 만들어요.'+(corner<0.25?' 거의 모서리와 모서리를 이어요.':''),
+        s:[{l:e,d:1,k:Y}],d0:[seg(g0)]})}
+    // 소실점: 여러 선이 한 점으로 모임
+    var cands=L.filter(function(s){var a=Math.abs(s.ang);return a>=8&&a<=82&&s.len>0.12}).slice(0,14),vp=null;
+    for(var i=0;i<cands.length;i++)for(var j=i+1;j<cands.length;j++){var A=cands[i],B=cands[j];if((A.ang>0)===(B.ang>0)&&Math.abs(A.ang-B.ang)<10)continue;
+      var x1=A.x1*st.w,y1=A.y1*st.h,x2=A.x2*st.w,y2=A.y2*st.h,x3=B.x1*st.w,y3=B.y1*st.h,x4=B.x2*st.w,y4=B.y2*st.h,den=(x1-x2)*(y3-y4)-(y1-y2)*(x3-x4);if(Math.abs(den)<1e-6)continue;
+      var px=((x1*y2-y1*x2)*(x3-x4)-(x1-x2)*(x3*y4-y3*x4))/den/st.w,py=((x1*y2-y1*x2)*(y3-y4)-(y1-y2)*(x3*y4-y3*x4))/den/st.h;
+      if(px<-0.05||px>1.05||py<-0.05||py>1.05)continue;
+      var sup=cands.filter(function(s){return distToLine(s,px,py)<0.02}),pos=sup.some(function(s){return s.ang>0}),neg=sup.some(function(s){return s.ang<0});
+      if(sup.length>=3&&pos&&neg&&(!vp||sup.length>vp.sup.length))vp={x:px,y:py,sup:sup}}
+    if(vp){var nv=nearest([[0.5,0.5]].concat(thirds),[vp.x,vp.y]);
+      add({id:'vanish',g:'vanish',n:'소실점 · '+posName(vp.x,vp.y),fit:0.45+vp.sup.length*0.12,anchor:[vp.x,vp.y],t:nv.p,an:'소실점',
+        desc:'선 '+vp.sup.length+'개가 '+posName(vp.x,vp.y)+'의 한 점으로 모여 깊이감을 만들어요.'+(has&&D([vp.x,vp.y],[ax,ay])<0.15?' 그 점에 '+jo(an,'이','가')+' 있어 시선이 바로 모여요.':''),
+        s:[{c:[vp.x,vp.y,0.03],k:'g'}],d0:vp.sup.map(function(s){var far=Math.hypot(s.x1-vp.x,s.y1-vp.y)>Math.hypot(s.x2-vp.x,s.y2-vp.y)?[s.x1,s.y1]:[s.x2,s.y2];return{l:[far[0],far[1],vp.x,vp.y],k:Y,d:1}}).concat(vp.sup.map(function(s){return seg(s)}))})}
+    // 유도선: 주인공 쪽으로 향하는 선
+    if(has){var lead=L.filter(function(s){var a=Math.abs(s.ang);if(a<8||a>84||s.len<0.15)return false;
+        var dl=distToLine(s,ax,ay),inBox=bb&&distToLine(s,bb.x+bb.w/2,bb.y+bb.h/2)<Math.max(bb.w,bb.h)*0.4;
+        var dNear=Math.min(Math.hypot(s.x1-ax,s.y1-ay),Math.hypot(s.x2-ax,s.y2-ay)),dFar=Math.max(Math.hypot(s.x1-ax,s.y1-ay),Math.hypot(s.x2-ax,s.y2-ay));
+        return(dl<0.06||inBox)&&dFar>dNear+0.1}).slice(0,3);
+      if(lead.length)add({id:'lead',g:'diagonal',n:'유도선 '+lead.length+'개 → '+an,fit:Math.min(0.92,0.42+lead.reduce(function(a,s){return a+s.len},0)*1.1),anchor:[ax,ay],t:nt.p,an:an,
+        desc:'길·난간 같은 선이 '+an+' 쪽으로 이어져 시선을 데려가요.',
+        s:[],d0:lead.map(function(s){return seg(s)}).concat(lead.map(function(s){var nr=Math.hypot(s.x1-ax,s.y1-ay)<Math.hypot(s.x2-ax,s.y2-ay)?[s.x1,s.y1]:[s.x2,s.y2],dx=s.x2-s.x1,dy=s.y2-s.y1,t=((ax-s.x1)*dx+(ay-s.y1)*dy)/(dx*dx+dy*dy||1);return{l:[nr[0],nr[1],s.x1+dx*t,s.y1+dy*t],k:Y,d:1}}))})}
+    // 액자: 양옆(또는 위) 어두운 덩어리가 감싼 실제 안쪽 테두리
+    if(bg.frame&&bg.frameBox){var fb=bg.frameBox,inside=has&&ax>fb[0]&&ax<fb[0]+fb[2];
+      add({id:'frame',g:'frame',n:'액자 · 어두운 테두리 안',fit:0.6+(inside?0.3:0),anchor:[ax,ay],t:[fb[0]+fb[2]/2,has?ay:0.5],an:an,
+        desc:'양옆의 어두운 나무·기둥이 '+Math.round(fb[2]*100)+'% 폭의 액자를 만들어요.'+(inside?' '+jo(an,'이','가')+' 액자 안에 있어 시선이 모여요.':''),
+        s:[],d0:[{r:fb,k:Y}]})}
+    // 삼각: 피사체 셋 이상, 또는 전신 인물의 머리·두 발
+    if(has){var cs=distinctItems(sub.objs).filter(function(o){return o.a>0.004}).slice(0,6),tri=null;
+      if(cs.length>=3){var P=cs.slice(0,3).map(function(o){return[o.x+o.w/2,o.y+o.h/2]});if(goodTriangle(P,cs.slice(0,3).map(function(o){return o.a}))>0.01)tri={p:P,why:cs.slice(0,3).map(function(o){return o.ko}).join('·')+'이(가) 삼각형을 이뤄 안정감이 있어요.'}}
+      else{var kp=sub.members[0]&&sub.members[0].kp;if(kp&&kp.leftAnkle&&kp.rightAnkle&&kp.leftAnkle[2]>0.3&&kp.rightAnkle[2]>0.3&&(kp.nose||kp.leftEye)){
+        var hd=kp.nose&&kp.nose[2]>0.2?kp.nose:kp.leftEye,spread2=Math.abs(kp.leftAnkle[0]-kp.rightAnkle[0]);
+        var dr=sub.bb;if(spread2>dr.w*0.35)tri={p:[[hd[0],hd[1]],[kp.leftAnkle[0],kp.leftAnkle[1]],[kp.rightAnkle[0],kp.rightAnkle[1]]],why:'머리와 벌린 두 발이 삼각형을 만들어 서 있는 모습이 안정적이에요.'}}}
+      if(tri){var P2=tri.p,area=Math.abs((P2[1][0]-P2[0][0])*(P2[2][1]-P2[0][1])-(P2[2][0]-P2[0][0])*(P2[1][1]-P2[0][1]))/2;
+        var cen=[(P2[0][0]+P2[1][0]+P2[2][0])/3,(P2[0][1]+P2[1][1]+P2[2][1])/3];if(area>0.004)add({id:'triangle',g:'triangle',n:'삼각 구도',fit:0.5+Math.min(0.4,area*6),anchor:cen,t:[0.5,0.55],zoomArea:1,keepB:[Math.min(P2[0][0],P2[1][0],P2[2][0])-0.06,Math.min(P2[0][1],P2[1][1],P2[2][1])-0.06,Math.max(P2[0][0],P2[1][0],P2[2][0])+0.06,Math.max(P2[0][1],P2[1][1],P2[2][1])+0.06],an:'삼각형 중심',desc:tri.why,s:[],d0:[{p:P2.concat([P2[0]]),k:Y}]})}}
+    // 여백: 작은 주인공 + 한쪽이 비어 있음
+    if(has&&bb.a<0.12){var w=st.w,h=st.h;function mean(x0,y0,x1,y1){var s=0,t=0,k=0;for(var y=Math.floor(y0*h);y<Math.ceil(y1*h);y++)for(var x=Math.floor(x0*w);x<Math.ceil(x1*w);x++){s+=st.sal[y*w+x];t+=st.mag[y*w+x];k++}return k?[s/k,t/k]:[0,0]}
+      var A0=mean(0,0,1,1),all=1;mean=(function(f){return function(a,b,c,d){var r=f(a,b,c,d);return 0.5*r[0]/(A0[0]||1e-6)+0.5*r[1]/(A0[1]||1e-6)}})(mean);sides=[['오른쪽',[bb.x+bb.w,0,1,1]],['왼쪽',[0,0,bb.x,1]],['위쪽',[0,0,1,bb.y]],['아래쪽',[0,bb.y+bb.h,1,1]]].filter(function(q){var r=q[1];return(r[2]-r[0])*(r[3]-r[1])>0.3}),bsd=null;
+      sides.forEach(function(q){var r=q[1],m=mean(r[0],r[1],r[2],r[3])/all;if(!bsd||m<bsd.m)bsd={n:q[0],r:r,m:m}});
+      var spT=!bsd?null:[bsd.n==='오른쪽'?1/3:bsd.n==='왼쪽'?2/3:nt.p[0],bsd.n==='아래쪽'?1/3:bsd.n==='위쪽'?2/3:nt.p[1]];if(bsd&&bsd.m<0.8)add({id:'space',g:'space',n:'여백 · '+bsd.n+'이 비어 있음',fit:Math.min(0.85,0.4+(0.8-bsd.m)*0.8+(bb.a<0.04?0.1:0)),anchor:[ax,ay],t:spT,an:an,
+        desc:jo(an,'은','는')+' 작고 '+bsd.n+'이 차분하게 비어 있어 시선이 머물 공간이 돼요.',s:[],d0:[{r:[bsd.r[0],bsd.r[1],bsd.r[2]-bsd.r[0],bsd.r[3]-bsd.r[1]],k:Y,d:1}]})}
+    // 꽉 채움
+    if(has&&bb.a>0.4)add({id:'fill',g:'closeup',n:'화면 꽉 채우기',fit:0.4+bb.a*0.6,anchor:[ax,ay],t:[0.5,ay<0.5?0.38:ay],zoomArea:0.03,an:an,desc:jo(an,'이','가')+' 화면의 '+Math.round(bb.a*100)+'%를 채워 주제가 분명해요.',s:[],d0:[{r:[bb.x,bb.y,bb.w,bb.h],k:Y,d:1}]});
+    out.forEach(function(c){c.d0=c.d0||[];c.fit=clamp(c.fit,0,1)});
+    out.sort(function(a,b){return b.fit-a.fit});
+    // 같은 계열(3분할/황금비/나선)은 위치만 다른 것이라 가장 맞는 하나 위주로
+    return out.slice(0,7);
+  }
+  // ---------- 유튜브 영상 참고 장면별 추천 구도 (카페 · 풍경 · 인물) ----------
+  // 각 추천은 영상에서 공통으로 말한 촬영법을 이 사진의 실제 위치에 맞춰 그려 주고, 지금 얼마나 맞는지(fit)를 계산함
+  var YT=function(id){return'https://www.youtube.com/watch?v='+id};
+  var VIDEOS={
+    cafe:[['H1yfR4Im3Q4','맛집/카페 가기 전 필수! 음식·카페 사진 잘 찍는 법'],['W9BFFr5Po_s','카페 사진 잘 찍는 3가지 꿀팁 (김대욱 교수)'],['Y-5KuHyarLM','홈카페 인스타 이미지 촬영&보정 TIP'],['8ymzgFyvhKY','카페에서 인생샷 남기는 10가지 방법'],['3BHFjpaR56Y','카페사진(메뉴&커피) 이렇게만 찍으세요'],['oTU0dMmUrNk','카페에서 인물사진 예쁘게 찍는 법'],['Q9CIx-Y1W4k','카페·레스토랑 음식사진 맛있게 찍는 법'],['gSZqefapYcI','감성사진 잘 찍는 법 5가지 (feat.커피)'],['G8UH1kFwWRY','캐논이 알려주는 디저트 촬영법'],['GoyUpbdztw0','커피 사진 예쁘게 찍는 꿀팁 4탄']],
+    land:[['keRcusZFnsk','나만 알고 싶은 풍경 사진 잘 찍는 법 6가지'],['O8lDxM61R-Y','EBS 이강신 4강 풍경 사진 잘 찍는 법'],['rCyozJA3SJM','풍경사진 잘 찍는법 (일몰·인물+풍경)'],['GzuDDO8unbU','폰카로 풍경 사진 잘 찍는 방법'],['R6UckwZ_F5o','스마트폰으로 사진 잘 찍는 방법 6가지'],['QRujrPM9I_0','24-70mm로 풍경사진 킥 넣어 잘 찍는 법'],['zQet-Ae_PkI','더 멋진 사진을 만드는 구도와 구성'],['9YJou59rvm0','사진 구도, 풍경이든 인물이든 이것만 알면'],['eUFzPB8UuIQ','금손 소리 듣는 감성사진 잘 찍는 법'],['oyeR5rgXa5Q','Smartphone Landscape Photography for Beginners']],
+    person:[['iZD5LoBLFAU','무조건 인생샷 건지는 인물사진 공식 (이강신)'],['6_lznHcosAw','EBS 이강신 2강 인물 사진 잘 찍는 법'],['9yaxVICc0IE','평생 써먹는 인물 사진 잘 찍는 법'],['r9OynVfI21E','인물사진 잘 찍는 구도 팁 (쇼츠)'],['mKNg4wFXpWo','인물사진 구도 잡기 · 자르면 안 되는 부위'],['96lknjhJYds','풍경과 어울리는 인물사진 구도'],['yrFVr3BbcKw','아무도 알려주지 않는 인물사진 잘찍는법'],['IZNzz6zAdCE','촬영 구도 생각해서 인물사진 찍기 (전신·니샷)'],['FXTTF_C5SD4','스마트폰 카메라로 인물사진 잘 찍는법'],['FjR5Ii4mgqs','키 크게 찍는 법 / 인물과 배경 다 잘 나오게']]
+  };
+  var DRINK2=['cup','wine glass','bottle','bowl','cake','donut','sandwich','pizza','apple','orange','banana','dining table','spoon','fork','knife','book','vase','potted plant','cell phone','laptop'];
+  function sceneType(sub,bg){
+    var has=sub&&!sub.none,objs=has?sub.objs:[],place=SCN&&SCN.places&&SCN.places[0]?SCN.places[0].ko:'';
+    var food=distinctItems(objs).filter(function(o){return o.g==='food'||['cup','wine glass','bottle','cake','donut','book','vase'].indexOf(o.label)>=0});
+    var person=has&&sub.kind==='person'&&sub.bb.a>0.025;
+    if(person)return{t:'person',ko:'인물'+(/카페|식당|레스토랑/.test(place)||food.length?' (카페)':''),food:food};
+    if(food.length||/카페|식당|레스토랑|베이커리/.test(place)||(has&&sub.kind==='interior'))return{t:'cafe',ko:'카페',food:food};
+    return{t:'land',ko:'풍경',food:food};
+  }
+  function sceneRecs(st,sub,bg,comps,sc){
+    var R=[],has=sub&&!sub.none,aspect=st.w/st.h,b=has?sub.bb:null;
+    var thirds=[[1/3,1/3],[2/3,1/3],[1/3,2/3],[2/3,2/3]];
+    function D(a,c){return Math.hypot((a[0]-c[0])*Math.max(1,aspect),(a[1]-c[1])*Math.max(1,1/aspect))}
+    function near(arr,p){var r=null;arr.forEach(function(q){var d=D(q,p);if(!r||d<r.d)r={p:q,d:d}});return r}
+    function cmp(id){return comps.filter(function(c){return c.id===id})[0]}
+    function src(cat,ids,extra){return{v:ids.map(function(i){var v=VIDEOS[cat][i];return[YT(v[0]),v[1]]}),x:extra||''}}
+    function add(o){o.rec=true;o.fit=clamp(o.fit,0,1);o.d0=o.d0||[];o.s=o.s||[];o.an=o.an||(has?sub.anchorName:'주제');if(!o.anchor){o.anchor=has?[sub.ax,sub.ay]:[st.cx,st.cy];o.t=o.t||o.anchor}R.push(o)}
+    var cell=[{r:[1/3,1/3,1/3,1/3],d:1}],grid=[{l:[1/3,0,1/3,1],d:1},{l:[2/3,0,2/3,1],d:1},{l:[0,1/3,1,1/3],d:1},{l:[0,2/3,1,2/3],d:1}];
+    var tiltS=st.tiltOK?clamp(1-Math.abs(st.tilt)/3,0,1):0.7;
+    function levelRec(cat,ids,extra){var vt=cmp('vert');add({id:'r_level',g:'square',n:'수직·수평 맞추기',level:true,fit:tiltS*(vt?1:0.9),
+      desc:(st.tiltOK&&Math.abs(st.tilt)>=1?'지금 약 '+Math.abs(st.tilt).toFixed(1)+'° 기울어 있어요. ':'수평·수직이 잘 맞아요. ')+'기둥·창틀·가구의 세로선을 격자 세로줄에 겹쳐 맞추면 쉬워요.',
+      how:'격자를 켜고 가장 긴 세로선(기둥·나무·건물 모서리)을 격자선에 겹쳐 수직부터 맞추세요.',s:grid,d0:vt?vt.d0:[],src:src(cat,ids,extra)})}
+
+    if(sc.t==='cafe'){
+      var F=sc.food.slice().sort(function(p,q){return q.a-p.a}),m0=F[0]||(has?sub.main:null);
+      var c0=m0?[m0.x+m0.w/2,m0.y+m0.h/2]:[st.cx,st.cy],nm0=m0?m0.ko:'주제';
+      // 1) 센터 1/9 + 45° 하이앵글
+      var dc=D(c0,[0.5,0.5]);
+      add({id:'r_c_center',g:'center',n:'센터 1/9 + 45° 하이앵글',fit:1-dc/0.2,anchor:c0,t:[0.5,0.5],an:nm0,
+        desc:jo(nm0,'이','가')+' 격자 정가운데 칸에서 '+(dc<0.06?'딱 맞아요.':'벗어나 있어요 — 가운데 칸으로 옮겨보세요.'),
+        how:'격자를 켜고 음료를 가운데 칸(1/9)에 두고, 45~55° 위에서 내려다보세요. 배경은 창·벽처럼 한 톤으로, 나머지 디저트는 잠시 뒤로 빼면 주제가 분명해져요.',
+        s:cell.concat([{c:[0.5,0.5,0.035],k:'g'}]),src:src('cafe',[4,7,9],'영뽀또 44·49·65강')});
+      // 2) 꼭지점 대각선 (주인공 + 엑스트라)
+      if(F.length>=2){var a=[F[0].x+F[0].w/2,F[0].y+F[0].h/2],c1=[F[1].x+F[1].w/2,F[1].y+F[1].h/2],na=near(thirds,a),opp=[1-na.p[0],1-na.p[1]],nb=D(c1,opp);
+        var same=Math.abs(F[0].a-F[1].a)<Math.max(F[0].a,F[1].a)*0.25;
+        add({id:'r_c_diag',g:'diagonal',n:'꼭지점 대각선 배치',fit:1-(na.d+nb)/0.4,anchor:a,t:na.p,an:F[0].ko,
+          desc:F[0].ko+'·'+F[1].ko+'을(를) 격자 꼭지점 두 곳에 대각선으로 놓는 구도예요.'+(same?' 두 주제 크기가 비슷해 심심할 수 있어요 — 한쪽을 앞에 크게, 다른 쪽은 흐리게 두세요.':''),
+          how:'디저트+음료처럼 서로 다른 주제를 대각선 꼭지점(1/3 교차점)에 하나씩 두세요. 주인공 하나, 엑스트라 하나로 크기 차이를 두면 리듬이 생겨요.',
+          s:grid.concat([{c:[na.p[0],na.p[1],0.035],k:'g'},{c:[opp[0],opp[1],0.035],k:'g'},{l:[na.p[0],na.p[1],opp[0],opp[1]],d:1}]),d0:[{l:[a[0],a[1],c1[0],c1[1]],k:'y'}],src:src('cafe',[0,2],'영뽀또 1·28강')});
+        // 앞뒤 배치 (캐논 디저트 촬영법)
+        var fb=Math.abs(a[1]-c1[1]),big=F[0].a>F[1].a*1.4;
+        add({id:'r_c_fb',g:'triangle',n:'앞뒤 배치 (옆이 아니라)',fit:clamp(fb/0.25,0,1)*(big?1:0.7),an:F[0].ko,
+          desc:fb>0.12?'두 주제가 앞뒤로 놓여 깊이가 있어요.':'두 주제가 옆으로 나란히 있어요. 하나는 앞(아래쪽, 크게), 하나는 뒤(위쪽, 흐리게)로 옮겨보세요.',
+          shoot:true,how:'디저트와 커피를 옆이 아니라 앞뒤로 놓고, 앞 디저트에 초점·뒤 커피는 흐리게(인물사진 모드) 두면 공간감이 생겨요.',
+          d0:[{l:[a[0],a[1],c1[0],c1[1]],k:'y',d:1}],src:src('cafe',[8])})}
+      // 3) 삼각형 배치
+      var triOK=0,TP=null;if(F.length>=3){TP=F.slice(0,3).map(function(o){return[o.x+o.w/2,o.y+o.h/2]});triOK=goodTriangle(TP,F.slice(0,3).map(function(o){return o.a}))}
+      if(triOK>0.008){var ar=triOK,cen3=[(TP[0][0]+TP[1][0]+TP[2][0])/3,(TP[0][1]+TP[1][1]+TP[2][1])/3];
+        add({id:'r_c_tri',g:'triangle',n:'삼각형 배치',fit:0.4+Math.min(0.6,ar*8),an:'세 주제',anchor:cen3,t:[0.5,0.55],zoomArea:1,keepB:[Math.min(TP[0][0],TP[1][0],TP[2][0])-0.08,Math.min(TP[0][1],TP[1][1],TP[2][1])-0.08,Math.max(TP[0][0],TP[1][0],TP[2][0])+0.08,Math.max(TP[0][1],TP[1][1],TP[2][1])+0.08],desc:F.slice(0,3).map(function(o){return o.ko}).join('·')+'이(가) '+(ar>0.04?'삼각형을 이뤄 안정적이에요.':'거의 한 줄이에요 — 하나를 앞이나 뒤로 빼 삼각형을 만들어보세요.'),
+          how:'세 가지 메뉴는 삼각형으로 놓고 가운데를 격자 센터에 맞추세요. 아래 두 점에서 위 한 점으로 시선이 모여요.',d0:[{p:TP.concat([TP[0]]),k:'y'}],s:[{p:[[0.5,0.25],[0.25,0.72],[0.75,0.72],[0.5,0.25]],d:1}],src:src('cafe',[7],'영뽀또 44·66강')})}
+      else add({id:'r_c_tri',g:'triangle',n:'삼각형 배치 (연출)',fit:0.3,shoot:true,an:nm0,desc:(F.length>=3?'세 개가 한 줄이거나 크기 차이가 커서 삼각형으로 읽히지 않아요.':'메뉴가 '+(F.length||1)+'개만 보여요.')+' 컵·디저트·소품(책·꽃) 세 개를 삼각형으로 놓으면 안정적이에요.',
+        how:'커피·디저트·소품을 삼각형으로 배치하고 센터에 맞춰 찍어보세요.',s:[{p:[[0.5,0.25],[0.25,0.72],[0.75,0.72],[0.5,0.25]],d:1}],src:src('cafe',[7],'영뽀또 35·66강')});
+      // 4) 항공샷 + 1/3
+      var nt=near(thirds,c0);
+      add({id:'r_c_top',g:'thirds',n:'항공샷(90°) 꼭지점',fit:(1-nt.d/0.2)*0.9,anchor:c0,t:nt.p,an:nm0,
+        desc:'위에서 수직으로 찍을 때는 '+jo(nm0,'을','를')+' 1/3 꼭지점에 두고 나머지 2/3를 테이블 결로 비우면 감각적이에요.',
+        how:'폰을 테이블과 평행하게(90°) 들고 주제를 꼭지점 1/3 지점에, 남은 2/3 공간은 여백이나 소품으로 채우세요. 내 그림자가 지지 않게 창가 자리를 고르세요.',
+        s:grid.concat([{c:[nt.p[0],nt.p[1],0.035],k:'g'}]),src:src('cafe',[0,1],'영뽀또 49강')});
+      // 5) 테이블 선 소실점·이끄는 선
+      var ln=cmp('vanish')||cmp('lead')||cmp('diagonal');
+      add({id:'r_c_lines',g:'vanish',n:'테이블 선으로 소실점',fit:ln?ln.fit:0.2,shoot:!ln,anchor:ln?ln.anchor:c0,t:ln?ln.t:[0.5,0.5],an:ln?ln.an:nm0,
+        desc:ln?'테이블·바닥 선이 '+(ln.id==='vanish'?'한 점으로 모여요.':'주제 쪽으로 이어져요.')+' 그 끝에 음료를 두면 시선이 바로 가요.':'뚜렷한 테이블 선이 안 보여요. 긴 테이블 끝에서 낮게 찍으면 선이 한 점으로 모여요.',
+        how:'긴 테이블이나 창틀 선을 프레임 모서리에서 시작하게 잡고, 선이 모이는 곳에 커피를 두세요. 앵글은 75~85°로 높게.',d0:ln?ln.d0:[],src:src('cafe',[5],'영뽀또 26·35·49강')});
+      // 6) 입구·문 프레임
+      var fr=cmp('frame');add({id:'r_c_frame',g:'frame',n:'입구·창 프레임',fit:fr?fr.fit:0.2,shoot:!fr,an:fr?fr.an:nm0,anchor:fr?fr.anchor:null,t:fr?fr.t:null,
+        desc:fr?'문·창이 액자를 만들어 시선이 안으로 모여요.':'입구나 창틀을 앞에 걸쳐 찍으면 액자 구도가 돼요.',how:'카페 입구·창문·아치 안쪽에 주제를 넣고(프레임 인 프레임), 수직·수평을 지켜 정가운데에 두세요.',d0:fr?fr.d0:[],src:src('cafe',[3],'영뽀또 35·56강')});
+      levelRec('cafe',[2,3],'영뽀또 49·56강');
+      // 7) 빼기
+      var extra=has?sub.objs.filter(function(o){return F.indexOf(o)<0&&o.g!=='person'}).length:0;
+      add({id:'r_c_clean',g:'space',n:'빼기 · 배경 한 톤',fit:clamp(1-st.edgeMass*1.5-extra*0.12,0,1),an:nm0,anchor:c0,t:[0.5,0.5],zoomArea:0.02,
+        desc:extra?'주제 말고도 '+extra+'개 물건이 보여요. 냅킨·폰·빈 컵을 치우면 깔끔해져요.':'화면이 정돈돼 있어요.',
+        how:'찍기 전에 테이블 위 불필요한 물건(빨대 봉지·폰·영수증)을 치우고, 뒤에 사람이 없는 벽·창 쪽을 배경으로 두세요. 빛은 창에서 45°로 비스듬히 들어오는 사광이 입체감을 줘요.',src:src('cafe',[0,6,8],'영뽀또 65강')});
+    }
+    else if(sc.t==='land'){
+      var hz=cmp('horizon'),ly=hz?hz.anchor[1]:null;
+      // 반영 (위아래 거울)
+      var refl=0;if(ly!=null&&ly>0.3&&ly<0.7){var w=st.w,h=st.h,hy=Math.round(ly*h),r=Math.min(hy,h-hy)-1,a1=0,a2=0,a11=0,a22=0,a12=0,k=0;
+        for(var dy=2;dy<r;dy+=2)for(var x=0;x<w;x+=2){var u=st.g[(hy-dy)*w+x],v=st.g[(hy+dy)*w+x];a1+=u;a2+=v;a11+=u*u;a22+=v*v;a12+=u*v;k++}
+        if(k){var cv=a12/k-a1/k*a2/k;refl=cv/Math.sqrt(Math.max(1e-9,(a11/k-a1*a1/k/k)*(a22/k-a2*a2/k/k)))}}
+      if(refl>0.45)add({id:'r_l_reflect',g:'mirror',n:'반영 · 반으로 자르기',fit:Math.min(1,refl+0.2)*(1-Math.abs(ly-0.5)/0.2),anchor:[0.5,ly],t:[0.5,0.5],an:'물가 선',
+        desc:'물에 비친 반영이 보여요 (위아래 닮음 '+Math.round(refl*100)+'%). 이럴 땐 반반이 정답 — 물가 선을 정가운데에 두세요.',how:'호수·연못 반영은 수면 선을 화면 정가운데(half line)에 두고 위아래를 대칭으로. 주제를 가운데 세로선에 맞추면 안정적이에요.',
+        s:[{l:[0,0.5,1,0.5],d:1},{l:[0.5,0,0.5,1],d:1}],d0:hz?hz.d0:[],src:src('land',[1],'영뽀또 34·37·39강')});
+      else{var sky=bg.sky,ty=ly!=null?(ly<0.5?1/3:2/3):(sky>0.2?1/3:2/3);
+        add({id:'r_l_23',g:'horizon',n:'2/3 · 1/3 (반반 피하기)',fit:ly!=null?1-Math.abs(ly-ty)/0.17:0.35,anchor:[0.5,ly!=null?ly:0.5],t:[0.5,ty],an:'수평선',
+          desc:ly!=null?'수평선이 '+Math.round(ly*100)+'% 높이에 있어요. '+(Math.abs(ly-0.5)<0.06?'반으로 갈라 밋밋해요 — ':'')+'주제가 땅이면 하늘 1/3, 하늘이 멋지면 하늘 2/3로 나누세요.':'뚜렷한 수평선이 없어요. 주제(나무·산·건물)를 2/3, 하늘을 1/3로 나눠 담아보세요.',
+          how:'격자 가로선에 수평선을 맞춰 한쪽을 2/3, 다른 쪽을 1/3로. 하늘이 밋밋하면 줄이고, 노을·구름이 멋지면 늘리세요.',s:[{l:[0,ty,1,ty],d:1},{l:[0,1-ty,1,1-ty],d:1}],d0:hz?hz.d0:[],src:src('land',[0,1,4],'영뽀또 3강')})}
+      // 근경·중경·원경
+      var w2=st.w,h2=st.h;function band(y0,y1){var s=0,k=0;for(var y=Math.floor(y0*h2);y<Math.ceil(y1*h2);y++)for(var x=0;x<w2;x++){s+=st.mag[y*w2+x];k++}return k?s/k:0}
+      var fg=band(0.78,1),mid=band(0.4,0.65),fgr=fg/(mid||1);
+      add({id:'r_l_layers',g:'horizon',n:'근경·중경·원경',shoot:true,fit:clamp((fgr-0.8)/0.8,0,1)*0.9+0.1,an:'앞쪽',anchor:[0.5,0.85],t:[0.5,0.85],
+        desc:fgr>1.3?'앞쪽(근경)에 디테일이 있어 깊이가 느껴져요.':'앞쪽이 비어 평면적으로 보일 수 있어요. 꽃·바위·난간을 화면 아래에 걸쳐보세요.',
+        how:'화면 아래 1/4에 가까운 꽃·돌·난간(근경), 가운데에 주제(중경), 뒤에 산·하늘(원경)을 겹쳐 넣으면 깊이가 생겨요. 폰을 낮춰 근경에 가까이 가세요.',
+        s:[{r:[0,0.75,1,0.25],d:1}],src:src('land',[0,6,9])});
+      var ln2=cmp('vanish')||cmp('lead')||cmp('diagonal');
+      add({id:'r_l_lines',g:'vanish',n:'길·선이 이끄는 소실점',fit:ln2?ln2.fit:0.2,shoot:!ln2,anchor:ln2?ln2.anchor:null,t:ln2?ln2.t:null,an:ln2?ln2.an:'소실점',
+        desc:ln2?'길·난간 선이 시선을 안쪽으로 데려가요.':'뚜렷한 길·선이 안 보여요. 길 한가운데에서 낮게 찍으면 소실점이 생겨요.',how:'가로수길·데크 같은 길 가운데 서서 선이 모이는 점을 화면 가운데나 1/3 지점에. 그 점에 걸어가는 사람을 넣으면 이야기가 생겨요.',
+        d0:ln2?ln2.d0:[],src:src('land',[5,6],'영뽀또 37·39강')});
+      var fr2=cmp('frame');add({id:'r_l_frame',g:'frame',n:'나뭇가지 액자',fit:fr2?fr2.fit:0.2,shoot:!fr2,anchor:fr2?fr2.anchor:null,t:fr2?fr2.t:null,desc:fr2?'양옆 나무가 액자를 만들어요.':'지저분한 가지·나무 기둥을 일부러 앞에 걸치면 액자가 돼요.',
+        how:'앞쪽 나뭇가지·창틀·터널 입구를 테두리로 걸치고 안쪽에 주제를 두세요.',d0:fr2?fr2.d0:[],src:src('land',[5],'영뽀또 39강')});
+      var pp=has&&sub.kind==='person',pt=pp?near(thirds,[sub.ax,sub.ay]):null;
+      add({id:'r_l_story',g:'thirds',n:'사람을 넣어 이야기',shoot:!pp,fit:pp?0.6+0.4*Math.max(0,1-pt.d/0.2):0.25,anchor:pp?[sub.ax,sub.ay]:null,t:pp?pt.p:null,an:pp?'사람':'풍경',
+        desc:pp?'풍경 속에 사람이 있어 크기와 이야기가 느껴져요.':'좋은 자리를 찾았다면 지나가는 사람·동물을 기다려 1/3 지점에 넣어보세요.',how:'풍경이 주인공일 땐 사람을 작게, 1/3 교차점이나 소실점에 두세요.',s:grid,src:src('land',[2,7],'영뽀또 3·37강')});
+      levelRec('land',[1,5]);
+    }
+    else{ // 인물
+      var kp=sub.members[0]&&sub.members[0].kp,f=sub.faces[0];function P(k){return kp&&kp[k]&&kp[k][2]>0.3?kp[k]:null}
+      var fc=f?[f.x+f.w/2,f.y+f.h/2]:[sub.ax,sub.ay],close=(f&&f.h>0.1)||(!P('leftKnee')&&!P('rightKnee')&&b.h>0.6);
+      // 시선 방향
+      var gaze=0,nose=P('nose'),ls=P('leftShoulder'),rs=P('rightShoulder');if(nose&&ls&&rs){var mx=(ls[0]+rs[0])/2,sw=Math.abs(ls[0]-rs[0])||0.05;if(Math.abs(nose[0]-mx)>sw*0.18)gaze=nose[0]>mx?1:-1}
+      // 1) 얼굴 5번 존
+      if(close||b.h>0.5)add({id:'r_p_zone5',g:'center',n:'얼굴 5번 존 (세로·가운데 칸)',fit:(1-D(fc,[0.5,clamp(fc[1],0.36,0.5)])/0.22)*(aspect<1?1:0.8)*(close?1:b.h>0.5?0.75:0.4),anchor:fc,t:[0.5,clamp(fc[1],0.36,0.5)],an:'얼굴',
+        desc:(close||b.h>0.5?'':'전신·풍경 속 인물이라 5번 존보다 3분할이 더 잘 맞아요. ')+'얼굴이 격자 9칸 중 '+(fc[0]>1/3&&fc[0]<2/3&&fc[1]>1/3-0.05&&fc[1]<2/3?'가운데 칸(5번 존)에 있어 광각 왜곡이 적어요.':'가장자리 칸에 있어요 — 가운데 칸으로 옮기면 왜곡이 줄어요.'),
+        how:'세로로 들고 격자를 켠 뒤 얼굴을 가운데 칸에. 가까이 찍을 땐 1× 대신 2~3× 줌으로 물러나서 찍으세요.',s:cell.concat([{c:[0.5,clamp(fc[1],0.36,0.5),0.035],k:'g'}]),src:src('person',[0,1,8])});
+      // 2) 3분할 + 시선 여백
+      var tx=gaze>0?1/3:gaze<0?2/3:(fc[0]<0.5?1/3:2/3),tp=[tx,1/3],dg=D([sub.ax,sub.ay],tp);
+      add({id:'r_p_gaze',g:'thirds',n:'3분할 + 시선 쪽 여백',fit:1-dg/0.22,anchor:[sub.ax,sub.ay],t:tp,an:'눈',
+        desc:(gaze?'얼굴이 '+(gaze>0?'오른쪽':'왼쪽')+'을 향해요. 그쪽에 여백이 오도록 눈을 '+(tx<0.5?'왼쪽':'오른쪽')+' 위 교차점에 두세요.':'눈을 위쪽 3분할 교차점에 두면 안정적이에요.'),
+        how:'격자 위쪽 교차점에 눈을 걸고, 바라보는 방향에 여백을 남기세요. 카메라 대신 다른 곳을 보게 하면 자연스러워요.',s:grid.concat([{c:[tp[0],tp[1],0.035],k:'g'}]),src:src('person',[1,3,5,8])});
+      // 3) 전신: 발끝 아래 끝
+      var la=P('leftAnkle'),ra=P('rightAnkle');
+      if(la||ra){var fy=Math.max(la?la[1]:0,ra?ra[1]:0)+0.025,fx=((la?la[0]:ra[0])+(ra?ra[0]:la[0]))/2;
+        add({id:'r_p_full',g:'fullbody',n:'전신: 발끝은 아래 끝, 여백은 머리 위',fit:1-Math.abs(0.97-fy)/0.12,anchor:[fx,fy],t:[fx,0.97],an:'발끝',
+          desc:'발끝이 '+Math.round(fy*100)+'% 높이에 있어요. '+(fy<0.92?'아래 여백을 줄이고 머리 위로 옮기면 다리가 길어 보여요.':'아래 끝에 잘 붙었어요.'),
+          how:'발끝을 화면 아래 끝에 맞추고 남는 공간은 머리 위로. 카메라는 배꼽~허리 높이에서 살짝 위로 기울이세요.',s:[{l:[0,0.97,1,0.97],d:1,k:'g'}],src:src('person',[0,2,9])})}
+      // 4) 니샷: 관절에서 자르지 않기
+      var hip=P('leftHip')||P('rightHip'),kn=P('leftKnee')||P('rightKnee');
+      if(hip&&kn&&!(la||ra)){var cutY=(hip[1]+kn[1])/2,bot=Math.min(1,b.y+b.h),onJoint=Math.abs(bot-kn[1])<0.04||Math.abs(bot-hip[1])<0.04;
+        add({id:'r_p_knee',g:'portrait',n:'니샷 · 관절 사이에서 자르기',fit:onJoint?0.3:0.8,anchor:[sub.ax,cutY],t:[sub.ax,0.985],an:'허벅지 중간',
+          desc:onJoint?'무릎·허리 관절 근처에서 잘렸어요. 허벅지 중간(초록 선)에서 자르면 자연스러워요.':'관절을 피해 잘라 자연스러워요.',
+          how:'무릎 위로 자를 땐 허벅지 중간, 상반신은 가슴 아래에서. 손목·발목·무릎 같은 관절에서 자르지 마세요.',s:[{l:[0,cutY,1,cutY],d:1,k:'g'}],src:src('person',[4,7])})}
+      // 5) 인물 + 배경
+      if(b.a<0.25){var pt2=near(thirds,[sub.ax,sub.ay]);add({id:'r_p_bg',g:'thirds',n:'인물+풍경: 인물은 1/3에 작게',fit:1-pt2.d/0.2,anchor:[sub.ax,sub.ay],t:pt2.p,an:'인물',
+        desc:'배경이 넓게 보이는 사진이에요. 인물을 1/3 선에 두고 나머지를 풍경으로 채우세요.',how:'여행지에서는 인물을 세로 1/3 선에, 수평선은 가로 1/3 선에. 먼 배경을 크게 담고 싶으면 물러나서 2× 줌으로 배경을 당기세요.',s:grid.concat([{c:[pt2.p[0],pt2.p[1],0.035],k:'g'}]),src:src('person',[5,9,2])})}
+      levelRec('person',[8,2]);
+    }
+    R.sort(function(p,q){return q.fit-p.fit});
+    return R;
+  }
+
+  (function(){var el=document.getElementById('vlist');if(!el)return;el.innerHTML=[['cafe','카페'],['person','인물'],['land','풍경']].map(function(c){return'<div class="gcard"><b>'+c[1]+'</b><ol style="margin:6px 0 0;padding-left:18px">'+VIDEOS[c[0]].map(function(v){return'<li style="background:none;border:0;padding:2px 0;margin:0;font-size:14px"><a href="'+YT(v[0])+'" target="_blank" rel="noopener">'+esc(v[1])+'</a></li>'}).join('')+'</ol></div>'}).join('')+'<p class="hint">카페 구도는 영뽀또 사진 강의(뉴스레터 1·3·26·28·34~39·44·49·56·65·66강) 내용도 함께 참고했어요.</p>'})();
+  function compG(c){return{n:c.n,s:c.s.concat(c.d0),t:[c.t],f:false,tip:c.desc,sc:'',dyn:true}}
+
+  // ---------- 결과 화면 ----------
+  var IMG=null,ST=null,DET=null,AIR=null,REC=null,GSEL=null,CSEL=null,SHOWALL=false,COMPS=[],zoomed=false,token=0,lastM=null;
+  function evaluate(){
+    var st=ST,MD=mergeMask(mergeAI(DET,AIR),MASK,SCN),sub=MD?pickSubject(MD):null,has=sub&&!sub.none;
+    if(!has&&!MASK&&DET){MD=addSalient(MD,st);sub=pickSubject(MD);has=sub&&!sub.none} // 이름 모르는 주인공
+    var bg=bgAnalyze(st,has?sub:null);
+    var sg=sceneGuide(SCN,sub);
+    var auto=AIR&&AIR.guide?AIR.guide:sg?sg.id:bg.frame&&has?'frame':(MD?autoGuide(sub):'thirds');
+    if(auto==='tshape'&&bg.sky<0.12&&!(AIR&&AIR.guide==='tshape'))auto=has&&sub.bb.h>0.45?'fullbody':'thirds'; // T자는 수평선·하늘이 있을 때만
+    if(!(AIR&&AIR.guide)&&!sg&&has&&sub.kind==='person'&&bg.sym>0.6&&Math.abs(sub.bb.x+sub.bb.w/2-0.5)<0.06&&sub.bb.y+sub.bb.h<0.99&&sub.bb.h>0.4)auto='center'; // 대칭 장면 정가운데 전신 인물
+    var comps=COMPS=findComps(st,has?sub:null,bg),cc=null,scn0=sceneType(has?sub:null,bg),recs=[];
+    try{recs=sceneRecs(st,has?sub:null,bg,comps,scn0)}catch(e){console.warn('recs',e)}
+    if(!GSEL){cc=CSEL?comps.concat(recs).filter(function(c){return c.id===CSEL})[0]:null;if(!cc){var WT={triangle:1,vanish:1,frame:1,lead:0.95,horizon:0.9,diagonal:0.9,sym:0.9,center:0.85,thirds:0.85,phi:0.8,spiral:0.8,vert:0.75,space:0.7,fill:0.6},best=null;
+      comps.forEach(function(c){var v=c.fit*(WT[c.id]||0.8);if(c.fit>=0.4&&(!best||v>best.v))best={c:c,v:v}});
+      recs.forEach(function(c){if(c.shoot||c.level||c.id==='r_c_clean'||c.fit<0.7)return;var v=c.fit*0.72;if(!best||v>best.v)best={c:c,v:v}});
+      if(best)cc=best.c}}
+    var gid=cc?cc.g:(GSEL||auto),G=cc?compG(cc):GUIDES[gid];
+    var ax=cc?cc.anchor[0]:has?sub.ax:st.cx,ay=cc?cc.anchor[1]:has?sub.ay:st.cy;
+    var pt=cc?{t:cc.t,flip:false,d:Math.hypot(ax-cc.t[0],ay-cc.t[1])}:pickTarget(G,ax,ay);if(!cc&&gid==='center'&&has&&sub.eye){var ty0=sub.bb.h>0.4?clamp(ay,0.28,0.45):1/3;pt={t:[0.5,ty0],flip:false,d:Math.hypot(ax-0.5,ay-ty0)}} // 인물 중앙 구도: 눈은 위쪽 1/3
+    var comp=cc?cc.fit:clamp(1-pt.d/0.25,0,1);
+    var sTilt=st.tiltOK?clamp(1-Math.abs(st.tilt)/5,0,1):0.8;
+    var sSharp=clamp((Math.log(st.lapVar+1)-Math.log(10))/(Math.log(200)-Math.log(10)),0,1);
+    var sExp=clamp(1-Math.abs(st.mL-118)/95-(st.dark>0.25?(st.dark-0.25)*1.5:0)-(st.bright>0.1?(st.bright-0.1)*3:0),0,1);
+    var sFocus=clamp((st.focus-0.3)/0.4,0,1);
+    var fr=has?frameCheck(sub):null,total,rows,hm=harmony(st,has?sub:null,gid),sH=hm.score;
+    function tot(c,t){return has?Math.round(c*22+sH*25+fr.score*10+t*10+sSharp*11+sExp*11+sFocus*11):Math.round((c*25+sH*25+t*12+sSharp*14+sExp*12+sFocus*12)*(st.edgeMass>0.3?0.95:1))}
+    total=tot(comp,sTilt);
+    rows=[['구도 위치 ('+G.n+')',comp],['전체 조화',sH]].concat(has?[['피사체 크기·여백',fr.score]]:[]).concat([['수평·수직 기울기',sTilt],['선명도',sSharp],['밝기·노출',sExp],['피사체 또렷함',sFocus]]);
+    var m={ax:ax,ay:ay,target:pt.t,flip:pt.flip,G:G,gid:gid,cc:cc,force:!!(CSEL&&cc),an:cc?cc.an:null,auto:auto,comp:comp,sub:has?sub:null,fr:fr,st:st,bg:bg};
+    lastM=m;
+    REC=recommend(IMG,m);
+    var tone=toneAdvice(st,has?sub:null,bg);
+    // 추천대로 고쳤을 때 예상 점수
+    var cA=clamp(1-Math.hypot(REC.after[0]-pt.t[0],REC.after[1]-pt.t[1])/0.25,0,1),tA=REC.rot?1:sTilt;if(cc)cA=Math.max(comp,comp+(1-comp)*cA*(pt.d>0.02?1:0));
+    var pred=tot(cA,tA);
+    draw(IMG,m);show(total,rows);tips(m);subjectTips(sub,m);try{proTips(has?sub:null,m,st,bg)}catch(e){console.warn('pro',e)}renderRec(m,tone);renderTone(tone);
+    $('#bgline').textContent=bg.parts.length?'배경: '+bg.parts.slice(0,4).map(function(p){return p[0]+' '+Math.round(p[1]*100)+'%'}).join(' · ')+(bg.frame?' · 양옆 어두운 나무가 자연 액자를 만들어요':''):'';
+    $('#harm').innerHTML=hm.items.length?hm.items.map(function(it){return'<li class="'+it[0]+'">'+it[1]+'</li>'}).join(''):'<li>눈에 띄게 어색한 부분은 없어요.</li>';
+    if(REC.changed&&pred>=total+5)$('#recnote').textContent='고치면 약 '+total+'점 → '+pred+'점 (예상) · '+$('#recnote').textContent;
+    var sax=has?sub.ax:st.cx,say=has?sub.ay:st.cy,sc={};GORDER.forEach(function(id){sc[id]=Math.round(clamp(1-pickTarget(GUIDES[id],sax,say).d/0.25,0,1)*100)});
+    guideChips(auto,GSEL,sc,DET?suits(sub):GORDER,comps,cc,recs,scn0);
+    try{$('#repcomp').innerHTML=cc?'대표 구도: <b>'+esc(cc.n)+'</b> · '+Math.round(cc.fit*100)+'% 맞음':'뚜렷한 구도가 없어 <b>'+esc(G.n)+'</b> 기준으로 봤어요';
+      var bad=document.querySelector('#tips li.bad,#pro li.bad'),act=recs.filter(function(r){return!r.shoot&&!r.level&&r.fit<0.5&&r.fit>0})[0],warn=document.querySelector('#tips li.warn,#pro li.warn');
+      $('#topfix').innerHTML=bad?'⚠️ '+bad.innerHTML:act?'👉 <b>'+esc(act.n)+'</b> — '+esc(act.how):warn?'💡 '+warn.innerHTML:'';
+      var sc2=$('.score');if(sc2)sc2.style.borderColor=total>=80?'var(--good)':total>=60?'var(--accent)':total>=45?'var(--mid)':'var(--bad)'}catch(x){}
+    setZoom(false);
+  }
+  function guideChips(auto,gsel,sc,fit,comps,cc,recs,scn0){recs=recs||[];
+    var ids=fit.filter(function(id,i){return fit.indexOf(id)===i});
+    ids.sort(function(a,b){return(b===auto)-(a===auto)||sc[b]-sc[a]});
+    GORDER.forEach(function(id){if(ids.indexOf(id)<0)ids.push(id)});
+    var h=comps.map(function(c){return'<button type="button" class="gchip found" data-c="'+c.id+'" aria-pressed="'+(cc&&c.id===cc.id)+'">'+esc(c.n.split(' · ')[0])+'<em>'+Math.round(c.fit*100)+'</em></button>'}).join('');
+    h+=recs.slice().sort(function(p,q){return(p.fit>=0.75)-(q.fit>=0.75)||q.fit-p.fit}).slice(0,4).map(function(c,i){return'<button type="button" class="gchip recc" data-c="'+c.id+'" aria-pressed="'+(cc&&c.id===cc.id)+'">'+(c.fit>=0.75?'✓ ':'👉 ')+esc(c.n.split(' (')[0].split(' · ')[0])+'<em>'+Math.round(c.fit*100)+'</em></button>'}).join('');
+    h+='<button type="button" class="gchip more" id="gmore" aria-expanded="'+(SHOWALL||!!gsel)+'">'+(SHOWALL||gsel?'다른 구도 접기':'다른 구도 대보기 +')+'</button>';
+    if(SHOWALL||gsel)h+=ids.map(function(id){return'<button type="button" class="gchip" data-g="'+id+'" aria-pressed="'+(id===gsel)+'">'+GUIDES[id].n+(id===auto&&DET?' · 추천':'')+'<em>'+sc[id]+'</em></button>'}).join('');
+    $('#rguides').innerHTML=h;
+    var cl=$('#comps');
+    cl.innerHTML=comps.length?'<h3>이 사진에서 찾은 구도</h3><ol>'+comps.map(function(c){return'<li><button type="button" data-c="'+c.id+'" aria-pressed="'+(cc&&c.id===cc.id)+'"><b>'+esc(c.n)+'</b> <em>'+Math.round(c.fit*100)+'%</em><span>'+esc(c.desc)+'</span></button></li>'}).join('')+'</ol>'+(cc?'':'<p class="hint">뚜렷하게 드러난 구도가 없어 '+esc(GUIDES[auto]?GUIDES[auto].n:'기본')+' 구도로 평가했어요.</p>')
+      :'<h3>이 사진에서 찾은 구도</h3><p class="hint">뚜렷한 선이나 배치를 찾지 못해 '+esc(GUIDES[auto]?GUIDES[auto].n:'기본')+' 구도로 평가했어요.</p>';
+    cl.insertAdjacentHTML('beforeend',recList(recs,scn0,cc));
+  }
+  function recList(recs,scn0,cc){
+    if(!recs.length)return'';
+    return'<h3>영상 참고 추천 구도 · '+esc(scn0.ko)+'</h3><p class="hint" style="margin:0 0 6px">유튜브 '+esc(scn0.ko.replace(/ .*/,''))+' 사진 강의 10개에서 공통으로 말한 구도를 이 사진에 맞춰 봤어요. 숫자는 지금 얼마나 맞는지예요. 누르면 사진 위에 그 구도와 맞출 위치가 그려지고 크롭 추천도 그 구도로 바뀌어요.</p><ol>'+
+      recs.map(function(c,i){return'<li><button type="button" class="recb" data-c="'+c.id+'" aria-pressed="'+(cc&&c.id===cc.id)+'"><b>'+(i===0&&c.fit<0.75?'👉 ':'')+esc(c.n)+'</b> <em>'+Math.round(c.fit*100)+'%</em><span>'+esc(c.desc)+'</span><span class="how">📸 '+esc(c.how)+'</span></button>'+
+        '<div class="srcs">참고: '+c.src.v.map(function(v){return'<a href="'+v[0]+'" target="_blank" rel="noopener">'+esc(v[1])+'</a>'}).join(' · ')+(c.src.x?' · '+esc(c.src.x):'')+'</div></li>'}).join('')+'</ol>';
+  }
+  function onChip(e){var b=e.target.closest('[data-g],[data-c],#gmore');if(!b||!IMG)return;
+    if(b.id==='gmore'){SHOWALL=!(SHOWALL||GSEL);if(!SHOWALL)GSEL=null;evaluate();return}
+    if(b.dataset.c){CSEL=b.dataset.c;GSEL=null}else{GSEL=b.dataset.g;CSEL=null}evaluate();if(REC&&REC.changed&&!(lastM.cc&&lastM.cc.shoot)){setZoom(true);try{$('#frame').scrollIntoView({behavior:'smooth',block:'start'})}catch(x){}}if(DET&&!/중…/.test($('#status').textContent))finalStatus()}
+  $('#rguides').addEventListener('click',onChip);$('#comps').addEventListener('click',function(e){if(e.target.closest('a'))return;onChip(e)});
+
+  function frameCheck(sub){
+    var b=sub.bb,e=0.015,cut={l:b.x<e,r:b.x+b.w>1-e,t:b.y<e,b:b.y+b.h>1-e};
+    var pen=0,big=b.a>0.6;
+    if(!big){if(cut.l)pen+=0.25;if(cut.r)pen+=0.25;if(cut.t)pen+=sub.kind==='person'?0.35:0.25;if(cut.b&&sub.kind!=='person')pen+=0.25}
+    var f=sub.faces[0];if(f&&f.y<0.01)pen+=0.3;
+    var size=b.a<0.03?0.3:b.a<0.08?0.6:b.a<=0.8?1:0.7;
+    return{score:clamp(size-pen,0,1),cut:cut,area:b.a};
+  }
+
+
+  // ---------- 전체 조화 ----------
+  var JOINT={leftKnee:'무릎',rightKnee:'무릎',leftAnkle:'발목',rightAnkle:'발목',leftElbow:'팔꿈치',rightElbow:'팔꿈치',leftWrist:'손목',rightWrist:'손목',leftHip:'허리',rightHip:'허리'};
+  function harmony(st,sub,gid){
+    var w=st.w,h=st.h,mm=st.maxmag,items=[],pen=0,bonus=0;
+    function bad(p,t){items.push(['warn',t]);pen+=p}function good(t){items.push(['good',t]);bonus+=0.03}
+    function rect(x0,y0,x1,y1){return[clamp(Math.floor(x0*w),0,w-1),clamp(Math.floor(y0*h),0,h-1),clamp(Math.ceil(x1*w),1,w),clamp(Math.ceil(y1*h),1,h)]}
+    var has=sub&&!sub.none,b=has?sub.bb:null,f=has?sub.faces[0]:null,m0=has?sub.members[0]:null,kp=m0&&m0.kp;
+    // 1) 가로선 위치: 화면을 반으로 가르거나, 인물의 목을 지나가는지
+    var best=-1,by=0;
+    for(var y=2;y<h-2;y++){var e=0;for(var x=0;x<w;x++){var p=y*w+x;if(st.mag[p]>0.25*mm&&Math.abs(st.gy[p])>2*Math.abs(st.gx[p]))e++}
+      if(e>best){best=e;by=y}}
+    var lineFrac=best/w,ly=by/h;
+    if(lineFrac>0.35){
+      if(ly>0.44&&ly<0.56&&['center','mirror','radial','square'].indexOf(gid)<0)bad(0.12,'가로로 긴 선(수평선·난간·테이블 끝)이 화면을 정확히 반으로 갈라요. 위나 아래 3분할선 쪽으로 옮기면 안정적이에요.');
+      else if(f&&ly>f.y+f.h*0.7&&ly<f.y+f.h*1.7)bad(0.15,'가로선이 목 높이를 지나가서 머리가 잘린 것처럼 보여요. 카메라를 조금 낮추거나 높여 선을 어깨 아래나 머리 위로 옮기세요.');
+      else if(Math.abs(ly-1/3)<0.06||Math.abs(ly-2/3)<0.06)good('가로선이 3분할선 근처에 있어 안정적이에요.');
+    }
+    // 2) 머리 위로 솟은 세로선 (기둥·나무·전봇대)
+    if(has&&sub.kind==='person'){
+      var hx=f?f.x:b.x+b.w*0.35,hw=f?f.w:b.w*0.3,hy=f?f.y:b.y,hh=f?f.h:b.h*0.15;
+      var r=rect(hx+hw*0.15,hy-hh*1.2,hx+hw*0.85,hy-hh*0.05),cnt=0,n=0;
+      if(r[3]-r[1]>=3){for(var yy=r[1];yy<r[3];yy++)for(var xx=r[0];xx<r[2];xx++){var q=yy*w+xx;n++;if(st.mag[q]>0.3*mm&&Math.abs(st.gx[q])>2*Math.abs(st.gy[q]))cnt++}
+        if(n&&cnt/n>0.12)bad(0.12,'머리 바로 위로 기둥·나무 같은 세로선이 솟아 보여요. 한 걸음 옆으로 옮기면 사라져요.')}
+    }
+    // 3) 배경 복잡도와 4) 피사체-배경 분리
+    if(has){
+      var ri=rect(b.x,b.y,b.x+b.w,b.y+b.h),eI=0,nI=0,eO=0,nO=0,cI=[0,0,0],cO=[0,0,0],nR=0,pad=0.15;
+      var ro=rect(b.x-pad,b.y-pad,b.x+b.w+pad,b.y+b.h+pad);
+      for(var y2=0;y2<h;y2++)for(var x2=0;x2<w;x2++){var p2=y2*w+x2,inB=x2>=ri[0]&&x2<ri[2]&&y2>=ri[1]&&y2<ri[3],ed=st.mag[p2]>0.2*mm;
+        if(inB){nI++;if(ed)eI++;cI[0]+=st.R[p2];cI[1]+=st.G[p2];cI[2]+=st.B[p2]}
+        else{nO++;if(ed)eO++;if(x2>=ro[0]&&x2<ro[2]&&y2>=ro[1]&&y2<ro[3]){nR++;cO[0]+=st.R[p2];cO[1]+=st.G[p2];cO[2]+=st.B[p2]}}}
+      var dI=nI?eI/nI:0,dO=nO?eO/nO:0;
+      if(nO>w*h*0.15){
+        if(dO>0.16&&dO>dI*0.85)bad(0.15,'배경이 복잡해서 주인공이 묻혀요. 배경이 단순한 쪽(벽·하늘·잔디)으로 방향을 돌리거나, 인물 모드로 배경을 흐려보세요.');
+        else if(dO<dI*0.55)good('배경이 주인공보다 단순해서 시선이 주인공에게 가요.');
+      }
+      if(nI&&nR>20){var dc=Math.hypot(cI[0]/nI-cO[0]/nR,cI[1]/nI-cO[1]/nR,cI[2]/nI-cO[2]/nR);
+        if(dc<28)bad(0.1,'피사체와 주변 배경의 색·밝기가 비슷해서 묻혀 보여요. 대비되는 배경 앞에 두거나 옆에서 빛이 들어오는 곳을 찾아보세요.');
+        else if(dc>75)good('피사체가 배경과 색·밝기 대비가 커서 또렷하게 떨어져 보여요.')}
+    }
+    // 5) 좌우 무게 균형
+    var L=0,Rr=0;for(var y3=0;y3<h;y3++)for(var x3=0;x3<w;x3++){var v=st.sal[y3*w+x3];if(x3<w/2)L+=v;else Rr+=v}
+    var imb=(L-Rr)/((L+Rr)||1);
+    if(Math.abs(imb)>0.4&&gid!=='space')bad(0.1,'시선을 끄는 요소가 '+(imb>0?'왼쪽':'오른쪽')+'에 몰려 화면이 한쪽으로 기울어 보여요. 반대쪽에 작은 요소를 함께 담거나 주인공을 조금 안쪽으로 옮겨보세요.');
+    else if(Math.abs(imb)<0.15&&has&&Math.abs(sub.ax-0.5)>0.12)good('주인공이 한쪽에 있어도 반대쪽이 받쳐줘서 균형이 맞아요.');
+    // 6) 시선 방향 여백, 7) 관절 잘림 (관절 정보가 있을 때)
+    if(kp){
+      var nose=kp.nose,ref=[kp.leftEar,kp.rightEar].filter(function(q){return q&&q[2]>0.3});
+      if(ref.length<2)ref=[kp.leftShoulder,kp.rightShoulder].filter(function(q){return q&&q[2]>0.3});
+      if(nose&&nose[2]>0.3&&ref.length===2){
+        var mid=(ref[0][0]+ref[1][0])/2,span=Math.abs(ref[0][0]-ref[1][0])||0.01,face=(nose[0]-mid)/span;
+        if(Math.abs(face)>0.25){var right=face>0,ahead=right?1-(b.x+b.w):b.x,behind=right?b.x:1-(b.x+b.w);
+          if(ahead<behind*0.7&&ahead<0.25)bad(0.12,'얼굴이 '+(right?'오른쪽':'왼쪽')+'을 향하는데 그쪽 여백이 좁아 답답해 보여요. 바라보는 쪽에 공간을 더 두세요.');
+          else if(ahead>behind)good('바라보는 방향에 여백이 있어 자연스러워요.')}
+      }
+      var cut=null;for(var jn in JOINT){var q2=kp[jn];if(q2&&q2[2]>0.3&&(q2[1]>0.96||q2[0]<0.02||q2[0]>0.98)){cut=JOINT[jn];break}}
+      if(cut)bad(0.12,cut+' 바로 근처에서 프레임이 잘려 어색해요. 관절 사이(허벅지 중간·종아리 중간)에서 자르거나 조금 물러나 다 담으세요.');
+      else if(kp.leftAnkle&&kp.leftAnkle[2]>0.3&&kp.leftAnkle[1]<0.95)good('발끝까지 여유 있게 담겼어요.');
+    }
+    // 8) 색 조화: 강한 색이 몇 가지인지
+    var hist=new Array(12).fill(0),sat=0,n8=0;
+    for(var i=0;i<w*h;i+=2){var r8=st.R[i]/255,g8=st.G[i]/255,b8=st.B[i]/255,mx=Math.max(r8,g8,b8),mn=Math.min(r8,g8,b8),dd=mx-mn;n8++;
+      if(mx>0.15&&mx<0.97&&dd/mx>0.35){sat++;var hu=mx===r8?((g8-b8)/dd+6)%6:mx===g8?(b8-r8)/dd+2:(r8-g8)/dd+4;hist[Math.floor(hu*2)%12]++}}
+    if(sat/n8>0.12){var kinds=hist.filter(function(c){return c/sat>0.1}).length;
+      if(kinds>=4)bad(0.08,'강한 색이 '+kinds+'가지나 섞여 산만해 보여요. 옷이나 소품 색을 한두 가지로 정리하면 세련돼 보여요.');
+      else if(kinds<=2)good('색 구성이 한두 가지로 정돈돼 있어 통일감이 있어요.')}
+    // 9) 주인공 분리 영역이 가장자리에 걸렸는지
+    if(MASK&&MASK.area<0.6){var e9=MASK.edge,side=[['l','왼쪽'],['r','오른쪽'],['t','위쪽'],['b','아래쪽']].filter(function(x){return e9[x[0]]>0.12}).map(function(x){return x[1]});
+      if(side.length&&!(has&&sub.kind==='person'&&side.join()==='아래쪽'))bad(0.1,'주인공 영역이 '+side.join('·')+' 가장자리에 걸려 잘려 보여요. 조금 물러나거나 카메라를 반대쪽으로 옮겨 전체를 담아보세요.');
+      else if(!side.length)good('주인공이 가장자리에 닿지 않고 온전히 담겼어요.')}
+    return{score:clamp(0.85-pen+bonus,0,1),items:items};
+  }
+
+
+  // 이름을 몰라도: 색·윤곽이 가장 튀는 영역을 주인공으로
+  function salientBox(st){
+    var n=st.w*st.h,W=st.w,i,q,bins={},keys=[],pb=new Int32Array(n),labs=new Array(n);
+    for(i=0;i<n;i++){q=lab(st.R[i]/255,st.G[i]/255,st.B[i]/255);labs[i]=q;
+      var k=Math.min(3,Math.floor(q[0]/25))*400+clamp(Math.floor((q[1]+100)/10),0,19)*20+clamp(Math.floor((q[2]+100)/10),0,19);pb[i]=k;
+      if(!bins[k]){bins[k]={c:0,L:0,a:0,b:0};keys.push(k)}var bn=bins[k];bn.c++;bn.L+=q[0];bn.a+=q[1];bn.b+=q[2]}
+    keys.forEach(function(k){var bn=bins[k];bn.L/=bn.c;bn.a/=bn.c;bn.b/=bn.c});
+    // 1) 화면을 채운 진한 색 덩어리 (꽃 클로즈업 등): 초록 잎·하늘·무채색이 아닌 색이 40% 이상
+    var hueC={},big=null;for(i=0;i<n;i+=2){q=labs[i];var ch=Math.hypot(q[1],q[2]);if(ch<25)continue;var hu=(Math.atan2(q[2],q[1])*180/Math.PI+360)%360,hb=Math.floor(hu/30);hueC[hb]=(hueC[hb]||0)+1}
+    for(var hb2 in hueC){var fr=hueC[hb2]*2/n,hc=hb2*30+15;if(fr>0.4&&!(hc>=90&&hc<=180)){big=+hb2}}
+    if(big!=null){var xs0=[],ys0=[];for(var y0=0;y0<st.h;y0++)for(var x0=0;x0<W;x0++){q=labs[y0*W+x0];if(Math.hypot(q[1],q[2])>=25&&Math.floor(((Math.atan2(q[2],q[1])*180/Math.PI+360)%360)/30)===big){xs0.push(x0/W);ys0.push(y0/st.h)}}
+      xs0.sort(function(p,r){return p-r});ys0.sort(function(p,r){return p-r});var Q=function(a2,p){return a2[Math.floor((a2.length-1)*p)]};
+      var bx0=Q(xs0,0.03),bx1=Q(xs0,0.97),by0=Q(ys0,0.03),by1=Q(ys0,0.97);
+      return{b:[bx0,by0,bx1-bx0,by1-by0],cen:[(bx0+bx1)/2,(by0+by1)/2],fill:true}}
+    // 2) 드문 색: 다른 픽셀들과 색 차이의 합이 큰 곳 (히스토그램 대비)
+    var sal={},mx=0;keys.forEach(function(k){var bn=bins[k],sm=0;keys.forEach(function(j){var o=bins[j];sm+=o.c*Math.hypot((bn.L-o.L)*0.5,bn.a-o.a,bn.b-o.b)});sal[k]=sm/n;if(sm/n>mx)mx=sm/n});
+    var xs=[],ys=[],cx=0,cy=0,wt=0;
+    for(var y=0;y<st.h;y++)for(var x=0;x<W;x++){var v=sal[pb[y*W+x]]/mx;if(v>0.6){xs.push(x/W);ys.push(y/st.h);cx+=v*x/W;cy+=v*y/st.h;wt+=v}}
+    if(xs.length<Math.max(6,n*0.0002)||xs.length>n*0.3)return null;
+    var gx=cx/wt,gy=cy/wt,dx=[],dy=[];xs.forEach(function(xx,k2){dx.push(Math.abs(xx-gx));dy.push(Math.abs(ys[k2]-gy))});
+    dx.sort(function(p,r){return p-r});dy.sort(function(p,r){return p-r});
+    var rx=Math.max(0.02,dx[Math.floor(dx.length*0.8)]*1.15),ry=Math.max(0.02,dy[Math.floor(dy.length*0.8)]*1.15);
+    if(rx*ry*4>0.4)return null;
+    return{b:[clamp(gx-rx,0,1),clamp(gy-ry,0,1),Math.min(2*rx,1),Math.min(2*ry,1)],cen:[gx,gy]};
+  }
+  function addSalient(det,st){
+    var sb=salientBox(st);if(!sb)return det;
+    var top=SCN&&SCN.subjects[0];
+    return{object:(det?det.object:[]).concat([{label:'salient',ko:top?top.ko:sb.fill?'화면을 채운 피사체':'주인공',kind:top?top.k:'other',score:0.55,b:sb.b,cen:sb.cen,ai:true}]),face:det?det.face:[],body:det?det.body:[]};
+  }
+  // 배경 분석: 주인공 바깥 픽셀을 색·밝기로 나눔
+  function bgAnalyze(st,sub){
+    var w=st.w,h=st.h,b=sub&&!sub.none?sub.bb:null,c={'초록 숲·풀':0,'하늘':0,'붉은·분홍 꽃':0,'그늘·어둠':0,'흙·나무':0,'돌·벽·밝은 면':0,'파란 면':0},n=0,colL=new Float32Array(w),colN=new Float32Array(w),med=[];
+    for(var y=0;y<h;y++)for(var x=0;x<w;x++){var i=y*w+x,r=st.R[i]/255,g=st.G[i]/255,bl=st.B[i]/255,L=st.g[i]/255;colL[x]+=L;colN[x]++;
+      if(i%3===0)med.push(L);
+      if(b&&x/w>=b.x&&x/w<=b.x+b.w&&y/h>=b.y&&y/h<=b.y+b.h)continue;
+      n++;var mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),d=mx-mn,sat=mx?d/mx:0,hu=0;
+      if(d>0)hu=(mx===r?((g-bl)/d+6)%6:mx===g?(bl-r)/d+2:(r-g)/d+4)*60;
+      if(L<0.12)c['그늘·어둠']++;
+      else if(sat>0.15&&hu>=65&&hu<=170)c['초록 숲·풀']++;
+      else if(sat>0.32&&(hu<18||hu>320))c['붉은·분홍 꽃']++;
+      else if(y/h<0.45&&L>0.6&&((sat>0.12&&hu>=180&&hu<=250)||(sat<0.1&&L>0.85)))c['하늘']++;
+      else if(sat>0.25&&hu>180&&hu<=250)c['파란 면']++;
+      else if(sat>0.18&&hu>=15&&hu<65&&L<0.6)c['흙·나무']++;
+      else if(sat<0.15&&L>0.35)c['돌·벽·밝은 면']++;}
+    var parts=[];for(var k in c)if(n&&c[k]/n>=0.04)parts.push([k,c[k]/n]);parts.sort(function(a,b2){return b2[1]-a[1]});
+    function band(a0,a1){var s0=0,k0=0;for(var x2=Math.floor(a0*w);x2<Math.ceil(a1*w);x2++){s0+=colL[x2]/colN[x2];k0++}return s0/k0}
+    var lb=band(0,0.15),rb=band(0.85,1),cb=band(0.3,0.7);
+    med.sort(function(a,b2){return a-b2});var median=med[Math.floor(med.length/2)];
+    var cm=[];for(var x3=0;x3<w;x3++)cm.push(colL[x3]/colN[x3]);
+    var sx0=b?b.x:0.35,sx1=b?b.x+b.w:0.65,ctr=band(Math.max(0,sx0),Math.min(1,sx1)),dth=Math.min(0.15,ctr*0.6);
+    var cd=new Float32Array(w);for(var y5=0;y5<h;y5++)for(var x5=0;x5<w;x5++)if(st.g[y5*w+x5]/255<dth+0.03)cd[x5]++;
+    function darkRun(a0,a1){var run=0,best=0;for(var x4=Math.max(0,Math.floor(a0*w));x4<Math.min(w,Math.ceil(a1*w));x4++){if(cm[x4]<dth&&cd[x4]/h>0.85){run++;best=Math.max(best,run)}else run=0}return best/w}
+    // 좌우 대칭 정도 (한옥 대문·건물 정면 등)
+    // 좌우 대칭: 세로줄 밝기 분포가 거울처럼 같은지
+    var hw=Math.floor(w/2),sl=0,sr=0,sll=0,srr=0,slr=0;for(var x6=0;x6<hw;x6++){var l1=cm[x6],r1=cm[w-1-x6];sl+=l1;sr+=r1;sll+=l1*l1;srr+=r1*r1;slr+=l1*r1}
+    var sym=(slr/hw-(sl/hw)*(sr/hw))/Math.sqrt(Math.max(1e-9,(sll/hw-Math.pow(sl/hw,2))*(srr/hw-Math.pow(sr/hw,2))));
+    var frameLR=darkRun(0,sx0)>=0.07&&darkRun(sx1,1)>=0.07&&ctr>0.16,frameBox=null;
+    if(frameLR){var isD=function(x7){return cm[x7]<dth&&cd[x7]/h>0.85},xl=0,xr=w-1,x8;
+      for(x8=0;x8<Math.floor(sx0*w);x8++)if(isD(x8))xl=x8+1;for(x8=w-1;x8>Math.ceil(sx1*w);x8--)if(isD(x8))xr=x8-1;
+      // 위쪽을 덮은 어두운 가지
+      var yt=0;for(var y8=0;y8<h*0.4;y8++){var rs=0;for(var x9=xl;x9<=xr;x9++)rs+=st.g[y8*w+x9]/255;if(rs/(xr-xl+1)<dth*1.3)yt=y8+1;else break}
+      frameBox=[xl/w,yt/h,(xr-xl+1)/w,1-yt/h]}
+    // 대칭축 위치: 가운데 근처에서 가장 거울처럼 맞는 세로축
+    var symX=0.5,bestSym=-2;for(var ax9=Math.round(w*0.4);ax9<=Math.round(w*0.6);ax9++){var hw2=Math.min(ax9,w-1-ax9),a1=0,a2=0,a11=0,a22=0,a12=0;
+      for(var k9=1;k9<=hw2;k9++){var u1=cm[ax9-k9],u2=cm[ax9+k9];a1+=u1;a2+=u2;a11+=u1*u1;a22+=u2*u2;a12+=u1*u2}
+      var cv=(a12/hw2-(a1/hw2)*(a2/hw2))/Math.sqrt(Math.max(1e-9,(a11/hw2-Math.pow(a1/hw2,2))*(a22/hw2-Math.pow(a2/hw2,2))));if(cv>bestSym){bestSym=cv;symX=ax9/w}}
+    return{parts:parts,sym:sym,symX:symX,frame:frameLR,frameBox:frameBox,green:(c['초록 숲·풀'])/(n||1),flowers:c['붉은·분홍 꽃']/(n||1),sky:c['하늘']/(n||1),median:median};
+  }
+  // 색감·노출 추천 (아이폰 사진 앱 편집 값 기준, 대략값)
+  function lin(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)}
+  function lab(r,g,b){r=lin(r);g=lin(g);b=lin(b);var X=(0.4124*r+0.3576*g+0.1805*b)/0.95047,Y=0.2126*r+0.7152*g+0.0722*b,Z=(0.0193*r+0.1192*g+0.9505*b)/1.08883;
+    function f(t){return t>0.008856?Math.cbrt(t):7.787*t+16/116}return[116*f(Y)-16,500*(f(X)-f(Y)),200*(f(Y)-f(Z))]}
+  function toneAdvice(st,sub,bg){
+    var w=st.w,h=st.h,n=w*h,hist=new Float32Array(256),i,y,x;
+    for(i=0;i<n;i++)hist[st.g[i]|0]++;
+    function pct(p){var t=p*n,a=0;for(var k=0;k<256;k++){a+=hist[k];if(a>=t)return k/255}return 1}
+    var p5=pct(0.05),p50=pct(0.5),p95=pct(0.95),hiFrac=0,loFrac=0;for(i=250;i<256;i++)hiFrac+=hist[i];for(i=0;i<16;i++)loFrac+=hist[i];hiFrac/=n;loFrac/=n;
+    var has=sub&&!sub.none,b=has?sub.bb:null,f=has&&sub.faces[0]?sub.faces[0]:null,fr=null;
+    var kp0=has&&sub.members[0]&&sub.members[0].kp,front=kp0&&kp0.nose&&kp0.nose[2]>0.5&&((kp0.leftEye&&kp0.leftEye[2]>0.5)||(kp0.rightEye&&kp0.rightEye[2]>0.5));
+    if(f)fr=[f.x,f.y,f.w,f.h];
+    else if(has&&sub.kind==='person'&&front){var eh=Math.min(b.h*0.16,b.w*0.6);fr=[sub.ax-eh*0.45,sub.ay-eh*0.45,eh*0.9,eh*1.1]} // 얼굴이 보일 때만
+    function region(rc,fn){var x0=Math.max(0,Math.floor(rc[0]*w)),y0=Math.max(0,Math.floor(rc[1]*h)),x1=Math.min(w,Math.ceil((rc[0]+rc[2])*w)),y1=Math.min(h,Math.ceil((rc[1]+rc[3])*h));
+      for(y=y0;y<y1;y++)for(x=x0;x<x1;x++)fn(y*w+x)}
+    var skin=[],fL=null;
+    if(fr){var sL=0,k2=0;region(fr,function(j){var r=st.R[j]/255,g=st.G[j]/255,bl=st.B[j]/255,L=st.g[j]/255;if(r>g&&g>bl&&r-bl>0.06&&L>0.15&&L<0.97){skin.push(lab(r,g,bl));sL+=L;k2++}});if(k2>=6)fL=sL/k2}
+    var subL=null,subHi=0;if(has){var a1=0,k3=0,hh=0;region([b.x,b.y,b.w,b.h],function(j){var L=st.g[j]/255;a1+=L;k3++;if(L>0.94)hh++});if(k3){subL=a1/k3;subHi=hh/k3}}
+    var neu=[];for(i=0;i<n;i+=2){var r=st.R[i]/255,g=st.G[i]/255,bl=st.B[i]/255,mx=Math.max(r,g,bl),mn=Math.min(r,g,bl),L=st.g[i]/255;if(mx>0&&(mx-mn)/mx<0.1&&L>0.5&&L<0.96)neu.push(lab(r,g,bl))}
+    var chro=0,kc=0;for(i=0;i<n;i+=3){var q=lab(st.R[i]/255,st.G[i]/255,st.B[i]/255),cc=Math.hypot(q[1],q[2]);if(cc>8){chro+=cc;kc++}}chro=kc?chro/kc:0;
+    var lowKey=bg.median<0.22&&((fL!=null&&fL>0.38)||(subL!=null&&subL>0.35)),A={exposure:0,highlights:0,shadows:0,contrast:0,warmth:0,tint:0,saturation:0},why={};
+    // 노출
+    var moody=bg.median<0.25,ref=fL,tgt=0.57;
+    if(ref==null&&has&&sub.kind==='person'&&subL!=null&&front){ref=subL;tgt=0.5} // 뒷모습은 옷 밝기로 판단하지 않음
+    if(ref!=null){var ev=Math.log(lin(tgt)/Math.max(1e-4,lin(ref)))/Math.LN2;if(lowKey&&ref>0.4&&ref<0.78)ev=0;ev=Math.abs(ev)<0.35?0:clamp(ev*0.6,-0.8,0.8); // 보수적으로
+      if(moody&&ev>0.5)ev=0.5; // 일부러 어둡게 찍은 분위기는 살리고 그림자로 보완
+      if(Math.abs(ev)>=0.15){A.exposure=Math.round(ev*50/5)*5;why.exposure=(fL!=null?'얼굴':'인물')+'이 '+(ev>0?'조금 어두워요':'밝게 떠 보여요')+' (밝기 '+Math.round(ref*100)+'%)'+(moody&&ev>0?'. 어두운 분위기는 지키려고 조금만 올렸어요':'')}}
+    else if(p50<0.22&&!moody){A.exposure=25;why.exposure='전체가 어두워요'}
+    else if(p50>0.75){A.exposure=-20;why.exposure='전체가 밝게 떠 있어요'}
+    // 하이라이트
+    var hi=Math.max(hiFrac,subHi*0.8);
+    if(hi>0.02||A.exposure>=20){A.highlights=-clamp(Math.round((hi*400+A.exposure*0.5)/5)*5,15,45);why.highlights=subHi>0.05?'흰 옷·밝은 부분이 하얗게 날아갔어요':'밝은 부분을 지켜줘요'}
+    // 그림자
+    if(loFrac>0.12){A.shadows=lowKey||moody?(A.exposure>0?15:10):clamp(Math.round(loFrac*120/5)*5,10,40);why.shadows=lowKey||moody?'어두운 분위기는 살리고 나무·옷 디테일만 살짝 살려요':'어두운 부분이 뭉개졌어요'}
+    // 대비
+    var spread=p95-p5;if(spread<0.55&&!lowKey&&!(has&&sub.kind!=='person'&&bg.median<0.5)){A.contrast=15;why.contrast='전체가 밋밋해요 (밝기 범위 '+Math.round(spread*100)+'%)'}else if(spread>0.93&&!lowKey&&hiFrac>0.02){A.contrast=-10;why.contrast='명암 차이가 너무 커요'}
+    // 화이트밸런스: 흰 옷·돌 같은 무채색이 있으면 그걸로, 없으면 피부색으로
+    var src='';
+    if(neu.length>n*0.01){var an=0,bn=0;neu.forEach(function(q2){an+=q2[1];bn+=q2[2]});an/=neu.length;bn/=neu.length;src='흰 옷·밝은 회색 부분';
+      if(Math.abs(bn)>3.5){A.warmth=clamp(Math.round(-bn*2.5/5)*5,-40,40)}if(Math.abs(an)>2.5){A.tint=clamp(Math.round(-an*3/5)*5,-40,40)}}
+    else if(skin.length>=6){var as=0,bs=0;skin.forEach(function(q3){as+=q3[1];bs+=q3[2]});as/=skin.length;bs/=skin.length;src='피부색';
+      if(as<9)A.tint=clamp(Math.round((14-as)*2/5)*5,5,40);if(bs>27)A.warmth=-clamp(Math.round((bs-20)*1.5/5)*5,5,40);else if(bs<10)A.warmth=clamp(Math.round((18-bs)*1.5/5)*5,5,40)}
+    if(A.warmth)why.warmth=src+' 기준으로 '+(A.warmth<0?'노랗게(따뜻하게) 치우쳐 있어요':'푸르게(차갑게)치우쳐 있어요');
+    if(A.tint)why.tint=src+' 기준으로 '+(A.tint>0?'초록빛이 돌아요'+(bg.green>0.35?' (숲 반사광)':''):'자줏빛이 돌아요');
+    // 채도
+    if(chro>42){A.saturation=-10;why.saturation='색이 진해서 피부·옷이 부담스러워 보일 수 있어요'}
+    else if(chro<16&&!lowKey&&!moody){A.saturation=15;why.saturation='색이 전체적으로 바래 보여요'}
+    else if(bg.green>0.45&&chro>32){A.saturation=-5;why.saturation='배경 초록이 강해 시선을 뺏어요'}
+    return{adj:A,why:why,lowKey:lowKey,ref:ref};
+  }
+  var TONE_N={exposure:'노출',highlights:'하이라이트',shadows:'그림자',contrast:'대비',warmth:'따뜻함',tint:'색조',saturation:'채도'};
+  function applyTone(cv,A){
+    var x=cv.getContext('2d'),im=x.getImageData(0,0,cv.width,cv.height),d=im.data,lut=new Uint8ClampedArray(256),ev=A.exposure/50,hl=A.highlights/100,sh=A.shadows/100,ct=A.contrast/100;
+    for(var v=0;v<256;v++){var t=Math.pow(lin(v/255)*Math.pow(2,ev),1/2.2);t=Math.min(1,t);
+      t=t+sh*0.45*(1-t)*Math.exp(-Math.pow(t/0.3,2));t=t+hl*0.45*t*Math.exp(-Math.pow((1-t)/0.3,2));t=0.5+(t-0.5)*(1+ct*0.6);lut[v]=Math.round(clamp(t,0,1)*255)}
+    var wr=1+A.warmth*0.0018,wb=1-A.warmth*0.0018,tg=1-A.tint*0.0016,sa=1+A.saturation/100;
+    for(var i=0;i<d.length;i+=4){var r=lut[d[i]]*wr,g=lut[d[i+1]]*tg,b=lut[d[i+2]]*wb,l=0.299*r+0.587*g+0.114*b;d[i]=l+(r-l)*sa;d[i+1]=l+(g-l)*sa;d[i+2]=l+(b-l)*sa}
+    x.putImageData(im,0,0);
+  }
+  // 비율별 크롭: 주인공을 기준점에 두고, 잘리면 안 되는 영역은 지킴
+  var ASPECTS={orig:['원본 비율',0],'4:5':['4:5 (인스타 세로)',4/5],'3:4':['3:4',3/4],'1:1':['1:1 정사각',1],'9:16':['9:16 (스토리)',9/16],'3:2':['3:2',3/2],'16:9':['16:9',16/9]};
+  function cropAspect(imgA,ax,ay,tgt,keep,area,asp,minKeep){
+    var A=asp||imgA,wN,hN;if(A<imgA){hN=1;wN=A/imgA}else{wN=1;hN=imgA/A}
+    var tx=clamp(tgt[0],0.08,0.92),ty=clamp(tgt[1],0.08,0.92),s=1;
+    var sKeep=Math.sqrt((minKeep||0.45)/(wN*hN)); // 원본의 45% 이상은 남겨 장소 분위기를 지킴
+    if(area<0.05)s=clamp(Math.sqrt(area/0.08)/Math.sqrt(wN*hN),sKeep,1);
+    var reach=Math.min(ax/(tx*wN),(1-ax)/((1-tx)*wN),ay/(ty*hN),(1-ay)/((1-ty)*hN));s=Math.min(s,Math.max(reach,sKeep));
+    if(keep)s=Math.max(s,(keep.x1-keep.x0)/wN,(keep.y1-keep.y0)/hN);s=clamp(Math.max(s,sKeep),0.4,1);
+    var cw=wN*s,ch=hN*s,x0=ax-tx*cw,y0=ay-ty*ch;
+    if(keep){x0=clamp(x0,keep.x1-cw,keep.x0);y0=clamp(y0,keep.y1-ch,keep.y0)}
+    x0=clamp(x0,0,1-cw);y0=clamp(y0,0,1-ch);
+    var after=[(ax-x0)/cw,(ay-y0)/ch];
+    return{x0:x0,y0:y0,w:cw,h:ch,after:after,d:Math.hypot(after[0]-tgt[0],after[1]-tgt[1]),keepArea:cw*ch,cut:{t:y0,b:1-y0-ch,l:x0,r:1-x0-cw}};
+  }
+  function cropText(c){var o=[],N={t:'위',b:'아래',l:'왼쪽',r:'오른쪽'};['t','b','l','r'].forEach(function(k){var p=Math.round(c.cut[k]*100);if(p>=2)o.push(N[k]+' '+p+'%')});
+    return o.length?o.join(' · ')+' 잘라내기 (원본의 '+Math.round(c.keepArea*100)+'% 사용)':'지금 구도가 이미 좋아서 자를 필요가 거의 없어요'}
+
+  var ASPSEL=null,TONEON=true,RECBASE=null;
+  function recommend(img,m){
+    var W=Math.min(1600,img.naturalWidth),H=Math.round(W*img.naturalHeight/img.naturalWidth),imgA=W/H;
+    var rot=(m.st.tiltOK&&Math.abs(m.st.tilt)>=0.8)?m.st.tilt:0,ph=-rot*Math.PI/180;
+    var k=rot?Math.cos(Math.abs(ph))+Math.sin(Math.abs(ph))*Math.max(W/H,H/W):1;
+    var a=document.createElement('canvas');a.width=W;a.height=H;
+    var x=a.getContext('2d');x.translate(W/2,H/2);x.rotate(ph);x.scale(k,k);x.drawImage(img,-W/2,-H/2,W,H);
+    function T(u,v){var px=(u-0.5)*W,py=(v-0.5)*H;return[0.5+(px*Math.cos(ph)-py*Math.sin(ph))*k/W,0.5+(px*Math.sin(ph)+py*Math.cos(ph))*k/H]}
+    var A2=T(m.ax,m.ay),cx=clamp(A2[0],0.02,0.98),cy=clamp(A2[1],0.02,0.98);
+    var keep=m.sub?keepBox(m.sub,m.sub.ay,T):null;
+    if(keep&&m.sub.kind==='person'&&!(m.fr&&m.fr.cut.b))keep.y1=Math.min(1,Math.max(keep.y1,m.sub.bb.y+m.sub.bb.h+0.02)); // 전신이면 발끝까지 지킴
+    if(m.bg&&m.bg.frame&&(!m.cc||m.cc.g==='frame')&&!m.force){keep=keep||{x0:0.5,y0:0.5,x1:0.5,y1:0.5};keep.x0=Math.min(keep.x0,0.04);keep.x1=Math.max(keep.x1,0.96)} // 나무 액자는 살림
+    if(m.cc&&m.cc.keepB){var kb=m.cc.keepB,k0=T(clamp(kb[0],0,1),clamp(kb[1],0,1)),k1=T(clamp(kb[2],0,1),clamp(kb[3],0,1));keep=keep||{x0:k0[0],y0:k0[1],x1:k1[0],y1:k1[1]};keep.x0=Math.min(keep.x0,k0[0]);keep.y0=Math.min(keep.y0,k0[1]);keep.x1=Math.max(keep.x1,k1[0]);keep.y1=Math.max(keep.y1,k1[1])}
+    var area0=m.cc&&m.cc.zoomArea?m.cc.zoomArea:m.sub?m.sub.bb.a:1;
+    var list=(imgA<1?['orig','4:5','3:4','1:1','9:16']:['orig','3:2','16:9','4:5','1:1']).map(function(id){
+      var c=cropAspect(imgA,cx,cy,m.target,keep,area0,ASPECTS[id][1],m.force?0.3:0.45);
+      c.id=id;c.score=clamp(1-c.d/0.25,0,1)-Math.max(0,0.45-c.keepArea)*1.5-(1-c.keepArea)*((m.gid==='center'||(m.bg&&m.bg.frame))?0.6:0.25)+(id==='4:5'?0.05:id==='orig'?0.03:0);return c});
+    var best=list.slice().sort(function(p,q){return q.score-p.score})[0],orig=list[0];
+    if(!m.force&&orig.d-best.d<0.04&&best.id!=='orig'){best=orig} // 잘라도 별로 나아지지 않으면 원본 유지 (구도를 직접 고르면 그 구도대로 자름)
+    var sel=list.filter(function(c){return c.id===ASPSEL})[0]||best;
+    var cw=Math.round(W*sel.w),ch=Math.round(H*sel.h),o=document.createElement('canvas');o.width=cw;o.height=ch;
+    o.getContext('2d').drawImage(a,sel.x0*W,sel.y0*H,cw,ch,0,0,cw,ch);
+    RECBASE=o;
+    var changed=!!rot||sel.keepArea<0.97;
+    return{rot:rot,list:list,best:best.id,sel:sel,canvas:o,changed:changed,after:sel.after};
+  }
+  function renderRec(m,tone){
+    var r=REC,o=r.canvas,out=document.createElement('canvas');out.width=o.width;out.height=o.height;out.getContext('2d').drawImage(o,0,0);
+    var on=TONEON&&tone&&Object.keys(tone.adj).some(function(k){return tone.adj[k]});
+    if(on)applyTone(out,tone.adj);
+    r.out=out;$('#recimg').src=out.toDataURL('image/jpeg',0.92);
+    $('#aspects').innerHTML=r.list.map(function(c){return'<button type="button" class="gchip" data-asp="'+c.id+'" aria-pressed="'+(c.id===r.sel.id)+'">'+ASPECTS[c.id][0]+(c.id===r.best?' · 추천':'')+'</button>'}).join('');
+    var parts=[];if(r.rot)parts.push('기울기 '+Math.abs(r.rot).toFixed(1)+'° 바로잡기');
+    parts.push(cropText(r.sel));
+    if(m.sub||m.an)parts.push(jo(m.an||m.sub.anchorName,'이','가')+' '+m.G.n.split(' · ')[0].split(':')[0].split(' (')[0]+' 구도의 맞출 위치로 오게 잘랐어요');
+    if(m.cc&&m.cc.shoot)parts=['이 구도는 자르기로는 만들 수 없어요. 찍을 때: '+m.cc.how];
+    else if(m.cc&&m.cc.level)parts=[r.rot?'기울기 '+Math.abs(r.rot).toFixed(1)+'°를 바로잡았어요':'이미 수평·수직이 맞아 돌릴 필요가 없어요'];
+    else if(m.force&&!r.changed)parts=['이미 '+m.G.n.split(' · ')[0]+' 구도에 잘 맞아 자를 곳이 거의 없어요'];
+    $('#recnote').textContent=parts.join(' · ');
+    $('#tonebtn').textContent=TONEON?'색감·노출 보정 끄기':'색감·노출 보정 켜기';
+  }
+  function renderTone(tone){
+    var A=tone.adj,ks=Object.keys(TONE_N).filter(function(k){return A[k]});
+    $('#tone').innerHTML=(tone.lowKey?'<li class="good">배경이 어둡고 주인공에 빛이 떨어지는 분위기 있는 사진이에요. 전체를 밝히기보다 이 분위기를 살리는 쪽으로 추천했어요.</li>':'')+
+      (ks.length?ks.map(function(k){return'<li><b>'+TONE_N[k]+' '+(A[k]>0?'+':'')+A[k]+'</b> — '+esc(tone.why[k]||'')+'</li>'}).join(''):'<li class="good">노출과 색이 이미 자연스러워요. 손댈 곳이 거의 없어요.</li>');
+  }
+  $('#aspects').addEventListener('click',function(e){var b=e.target.closest('[data-asp]');if(!b||!IMG)return;ASPSEL=b.dataset.asp;evaluate()});
+  $('#tonebtn').addEventListener('click',function(){TONEON=!TONEON;if(IMG)evaluate()});
+  var showBefore=false;
+  $('#recimg').addEventListener('click',function(){if(!REC||!REC.out)return;showBefore=!showBefore;var c=showBefore?REC.canvas:REC.out;this.src=c.toDataURL('image/jpeg',0.9);$('#recflag').textContent=showBefore?'보정 전 (다시 누르면 보정 후)':'보정 후 (누르면 보정 전)'});
+
+  var zb=$('#zoombtn'),view=$('#view'),ringT=[0.5,0.5];
+  function setZoom(on){
+    zoomed=!!(on&&REC&&REC.out);
+    zb.disabled=!(REC&&REC.out);
+    zb.setAttribute('aria-pressed',zoomed?'true':'false');
+    zb.textContent=zoomed?'원래 사진':'추천 보정 보기';
+    applyZoom();
+  }
+  function applyZoom(){
+    var ring=$('#ring'),sv=$('#rsvg');
+    if(!zoomed||!REC||!REC.out){if(lastM&&IMG)draw(IMG,lastM);ring.style.display='';sv.style.display='';ring.style.left=ringT[0]*100+'%';ring.style.top=ringT[1]*100+'%';return}
+    var o=REC.out,W=Math.min(900,o.width),H=Math.round(W*o.height/o.width);view.width=W;view.height=H;view.getContext('2d').drawImage(o,0,0,W,H);
+    var Gz=lastM.G;if(lastM.cc){var c=REC.sel,mp=function(x,y){return[(x-c.x0)/c.w,(y-c.y0)/c.h]};
+      Gz={s:lastM.cc.s.concat(lastM.cc.d0.map(function(q){var o={k:q.k,d:q.d};if(q.l){var a=mp(q.l[0],q.l[1]),b=mp(q.l[2],q.l[3]);o.l=[a[0],a[1],b[0],b[1]]}else if(q.r){var a2=mp(q.r[0],q.r[1]);o.r=[a2[0],a2[1],q.r[2]/c.w,q.r[3]/c.h]}else if(q.p)o.p=q.p.map(function(z){return mp(z[0],z[1])});else if(q.c){var a3=mp(q.c[0],q.c[1]);o.c=[a3[0],a3[1],q.c[2]]}return o}))}}
+    sv.setAttribute('viewBox','0 0 '+W+' '+H);sv.innerHTML=guideSVG(Gz,false,W,H,true);
+    ring.style.left=REC.after[0]*100+'%';ring.style.top=REC.after[1]*100+'%';
+  }
+  zb.addEventListener('click',function(){setZoom(!zoomed)});
+
+  function drawBoxes(x,W,H,sub,map){
+    var lw=Math.max(2,W/300),fs=Math.max(13,Math.round(Math.min(W,H)/32));
+    x.font='600 '+fs+'px -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';x.textBaseline='top';
+    sub.objs.slice(0,8).forEach(function(o){
+      var p0=map(o.x,o.y),p1=map(o.x+o.w,o.y+o.h),bx=p0[0]*W,by=p0[1]*H,bw=(p1[0]-p0[0])*W,bh=(p1[1]-p0[1])*H;
+      var isMain=sub.members.indexOf(o)>=0;
+      x.lineWidth=isMain?lw*1.6:lw;x.strokeStyle=isMain?'#3fe0cf':'rgba(255,255,255,.8)';x.strokeRect(bx,by,bw,bh);
+      var t=o.ko+' '+Math.round(o.score*100)+'%',tw=x.measureText(t).width+12,ty=by>fs+8?by-fs-8:by;
+      x.fillStyle=isMain?'rgba(15,110,110,.92)':'rgba(20,24,27,.75)';x.fillRect(bx,ty,tw,fs+8);
+      x.fillStyle='#fff';x.fillText(t,bx+6,ty+4);
+    });
+  }
+  function dot(x,W,H,px,py){var r=Math.max(7,Math.min(W,H)/40);x.lineWidth=r/2.2;x.fillStyle='#ff9f1c';x.strokeStyle='#fff';x.beginPath();x.arc(px*W,py*H,r,0,7);x.fill();x.stroke()}
+  function draw(img,m){
+    var W=Math.min(900,img.naturalWidth),H=Math.round(W*img.naturalHeight/img.naturalWidth);
+    view.width=W;view.height=H;var x=view.getContext('2d');x.drawImage(img,0,0,W,H);
+    if(MASK){var G2=MASK.G,cw2=W/G2,ch2=H/G2;x.fillStyle='rgba(63,224,207,.28)';for(var gy2=0;gy2<G2;gy2++)for(var gx2=0;gx2<G2;gx2++)if(MASK.grid[gy2*G2+gx2]>0.5)x.fillRect(gx2*cw2,gy2*ch2,cw2+0.5,ch2+0.5)}
+    if(m.sub)drawBoxes(x,W,H,m.sub,function(a,b){return[a,b]});
+    dot(x,W,H,m.ax,m.ay);
+    var sv=$('#rsvg');sv.setAttribute('viewBox','0 0 '+W+' '+H);sv.innerHTML=guideSVG(m.G,m.flip,W,H,true);
+    ringT=m.target;
+  }
+
+  function show(total,rows){
+    $('#result').style.display='block';$('#again').style.display='block';
+    $('#total').textContent=total;
+    $('#grade').textContent=total>=85?'아주 좋은 구도예요':total>=70?'안정적인 구도예요':total>=50?'조금만 다듬으면 좋아져요':'구도를 다시 잡아보면 크게 좋아질 거예요';
+    $('#bars').innerHTML=rows.map(function(r){var v=Math.round(r[1]*100),col=v>=70?'var(--good)':v>=45?'var(--mid)':'var(--bad)';
+      return'<div class="row"><div class="t"><span>'+r[0]+'</span><em>'+v+'</em></div><div class="track"><i style="width:'+v+'%;background:'+col+'"></i></div></div>'}).join('');
+  }
+
+  function dirText(dx,dy){
+    var hx=Math.abs(dx)>0.05?(dx>0?'오른쪽':'왼쪽'):'',hy=Math.abs(dy)>0.05?(dy>0?'아래쪽':'위쪽'):'';
+    var mv=[hy,hx].filter(Boolean).join(' '),pan=[Math.abs(dx)>0.05?(dx>0?'왼쪽':'오른쪽'):'',Math.abs(dy)>0.05?(dy>0?'위쪽':'아래쪽'):''].filter(Boolean).join(' ');
+    return{move:mv?mv+'으로':'조금',pan:pan?pan+'으로':'조금'};
+  }
+
+  function tips(m){
+    var L=[],st=m.st;function add(c,t){L.push('<li class="'+c+'">'+t+'</li>')}
+    var nm=esc(m.an||(m.sub?m.sub.anchorName:'눈에 띄는 중심'));
+    if(m.cc){add(m.comp>=0.6?'good':'warn',esc(m.cc.desc));var dd=Math.hypot(m.target[0]-m.ax,m.target[1]-m.ay);
+      if(dd>0.04&&m.comp<0.9){var d0=dirText(m.target[0]-m.ax,m.target[1]-m.ay);add('warn',jo(nm,'을','를')+' 초록 표시 쪽으로 '+d0.move+' 조금 옮기면 '+esc(m.G.n.split(' · ')[0])+' 구도가 더 또렷해져요. 카메라를 '+d0.pan+' 살짝 돌리거나 [추천 보정 보기]로 잘라낸 모습을 보세요.')}}
+    else if(m.comp>=0.75)add('good',jo(nm,'이','가')+' '+m.G.n+' 구도의 기준점에 잘 맞아요.');
+    else{var d=dirText(m.target[0]-m.ax,m.target[1]-m.ay);
+      add('warn',jo(nm,'이','가')+' '+m.G.n+' 구도의 기준점(초록 원)에서 벗어나 있어요. 화면에서 '+d.move+' 옮기려면 카메라를 '+d.pan+' 살짝 돌리세요. 사진 위 [추천 보정 보기] 버튼으로 고친 모습을 볼 수 있어요.')}
+    if(!m.sub&&st.edgeMass>0.3)add('warn','화면 가장자리에 시선을 끄는 요소가 많아요. 한 걸음 다가가거나 프레임을 정리해 보세요.');
+    if(st.tiltOK){var t=Math.abs(st.tilt);
+      if(t<1)add('good','수평과 수직이 잘 맞아요.');
+      else add(t<2.5?'warn':'bad','사진이 약 '+t.toFixed(1)+'° 기울어 있어요. '+(st.tilt>0?'반시계':'시계')+' 방향으로 돌려 맞추면 안정감이 생겨요.')}
+    if(st.lapVar<30)add('bad','전체적으로 흐릿해요. 피사체를 탭해 초점을 맞추고, 어두운 곳에서는 팔꿈치를 몸에 붙이거나 밝은 쪽에서 찍어보세요.');
+    else if(st.lapVar<90)add('warn','선명도가 보통이에요. 초점을 맞춘 뒤 숨을 멈추고 촬영하면 더 또렷해져요.');
+    else add('good','선명도가 좋아요.');
+    if(st.mL<80||st.dark>0.25)add('warn','전체적으로 어두워요. 화면을 탭하고 노출 슬라이더를 위로 올려 보세요.');
+    else if(st.mL>175||st.bright>0.1)add('warn','밝은 부분이 날아갔을 수 있어요. 노출을 조금 낮추거나 하늘을 덜 담아보세요.');
+    else add('good','밝기가 적당해요.');
+    if(st.focus<0.4)add('warn','시선이 한곳에 모이지 않아요. 주인공을 하나 정하고, 가까이 다가가거나 배경을 단순하게 하면 한눈에 읽혀요.');
+    else if(st.focus>0.65)add('good','주인공이 또렷하게 드러나요.');
+    $('#tips').innerHTML=L.join('');
+  }
+
+  var SIDE={l:'왼쪽',r:'오른쪽',t:'위쪽',b:'아래쪽'};
+  function subjectTips(sub,m){
+    var L=[];function add(c,t){L.push('<li class="'+c+'">'+t+'</li>')}
+    var G=m.G;add('','<b>'+(m.gid===m.auto&&DET?'추천 구도':'고른 구도')+': '+G.n+'</b> — '+G.tip);
+    if(!sub){$('#chips').innerHTML='';$('#subtips').innerHTML=L.join('');return}
+    if(sub.none){
+      $('#chips').innerHTML='<span class="chip">뚜렷한 사물 없음</span>';
+      add('','알아볼 수 있는 사물을 찾지 못해 밝기와 색 대비로 중심을 잡았어요. 풍경이라면 앞쪽에 바위·나무·사람 같은 전경을 넣으면 깊이가 생겨요.');
+      $('#subtips').innerHTML=L.join('');return;
+    }
+    var cnt={},order=[];sub.objs.forEach(function(o){if(!cnt[o.ko]){cnt[o.ko]=0;order.push(o)}cnt[o.ko]++});
+    $('#chips').innerHTML=order.map(function(o){return'<span class="chip'+(o.ko===sub.main.ko?' main':'')+'">'+esc(o.ko)+(cnt[o.ko]>1?' '+cnt[o.ko]+(o.g==='person'?'명':'개'):'')+(o.ko===sub.main.ko?' · 주 피사체':'')+'</span>'}).join(' ');
+    var b=sub.bb,fr=m.fr,nm=esc(sub.main.ko),f=sub.faces[0],multi=sub.members.length>1;
+    if(b.a<0.05)add('warn',jo(nm,'이','가')+' 화면의 '+Math.max(1,Math.round(b.a*100))+'%만 차지해서 작아요. 약 '+clamp(Math.sqrt(0.2/b.a),1.2,5).toFixed(1)+'× 줌하거나 다가가서 화면의 1/4 정도를 채우면 주인공이 분명해져요.');
+    else if(b.a>0.85&&sub.kind!=='person')add('warn','화면이 '+jo(nm,'으로','로')+' 꽉 찼어요. 반 걸음 물러나 둘레에 숨 쉴 여백을 두면 덜 답답해요.');
+    if(sub.kind==='person'){
+      if(f&&f.y<0.01)add('bad','머리 위가 잘렸어요. 한 걸음 물러나거나 카메라를 살짝 위로 올려 머리끝까지 담으세요.');
+      else if(f&&f.y>0.3&&f.h>0.08)add('warn','머리 위 여백이 많아요. 카메라를 조금 내리거나 다가가서 눈을 위쪽 3분할선에 맞추세요.');
+      if(fr.cut.b&&b.a<0.7)add('warn','사람이 프레임 아래에서 잘려요. 발목·무릎·허리 같은 관절에서 자르면 어색하니, 허벅지 중간이나 가슴 아래처럼 관절 사이에서 자르거나 발끝까지 담으세요.');
+      else if(!fr.cut.b&&b.h>0.6)add('good','전신이 다 담겼어요. 발아래에 약간 여백을 두면 더 안정적이에요.');
+      if(multi){add('','여러 명이 함께 있어요. 얼굴 높이를 엇갈리게 하거나 비슷하게 맞추고, 가운데 사람을 기준으로 초점을 잡으세요.');
+        if(fr.cut.l||fr.cut.r)add('warn','양 끝 사람이 가장자리에 걸려 잘렸어요. 조금 물러나거나 사람들끼리 가까이 서게 해보세요.')}
+      add('','카메라를 상대 눈높이에 두고 눈에 초점을 맞추세요. 얼굴이 향한 쪽에 여백을 더 두면 답답하지 않아요.'+(f?'':' 얼굴이 작거나 옆을 보고 있어 머리 위치로 기준을 잡았어요.'));
+    }else if(sub.kind==='animal'){
+      add('','몸을 낮춰 '+nm+' 눈높이에서 찍고, 눈에 초점을 맞추세요. 바라보는 방향 쪽에 여백을 두면 이야기가 생겨요.');
+      add('','움직임이 많으면 여러 장 찍어 가장 좋은 순간을 고르세요. 간식이나 소리로 시선을 끌면 카메라를 봐요.');
+    }else if(sub.kind==='food'){
+      if(FLAT.indexOf(sub.main.label)>=0)add('',jo(nm,'은','는')+' 위에서 수직으로 내려다보는 탑뷰가 잘 어울려요. 그릇 테두리를 다 담거나, 과감히 일부만 채워 꽉 찬 느낌을 내보세요.');
+      else add('',jo(nm,'은','는')+' 45°로 비스듬히 또는 눈높이 정면에서 찍으면 높이와 층이 살아나요.');
+      add('','창가 자연광을 옆이나 뒤에서 받으면 질감이 살아요. 머리 위 조명과 휴대폰 그림자가 음식에 지지 않게 해보세요.');
+    }else if(sub.kind==='vehicle')add('','앞과 옆이 함께 보이는 3/4 각도가 입체감이 좋아요. 진행 방향 앞쪽에 여백을 두고, 자세를 낮추면 더 힘 있어 보여요.');
+    else if(sub.kind==='plant')add('','잎이 배경과 겹치지 않게 단순한 벽이나 하늘을 뒤에 두고, 가까이 다가가 잎결과 질감을 담아보세요.');
+    else if(sub.kind==='interior')add('','실내는 카메라를 가슴 높이에 두고 세로선이 곧게 서도록 잡으세요. 방 모서리에서 대각선으로 찍으면 공간이 넓어 보여요.');
+    else add('',jo(nm,'은','는')+' 배경을 단순하게 하고 주변 여백을 넉넉히 두면 돋보여요. 비스듬히 놓아 대각선을 만들면 리듬이 생겨요.');
+    if(sub.kind!=='person'&&b.a<0.6){var sides=['l','r','t','b'].filter(function(k){return fr.cut[k]}).map(function(k){return SIDE[k]});
+      if(sides.length)add('warn',jo(nm,'이','가')+' '+sides.join('·')+' 가장자리에서 잘렸어요. 일부러 자른 게 아니라면 조금 물러나 전체를 담아보세요.')}
+    var dist=sub.objs.filter(function(o){return sub.members.indexOf(o)<0&&o.a>0.02&&(o.x<0.05||o.y<0.05||o.x+o.w>0.95||o.y+o.h>0.95)})[0];
+    if(dist)add('warn','가장자리의 '+jo(esc(dist.ko),'이','가')+' 시선을 뺏을 수 있어요. 프레임에서 빼거나 정리해 보세요.');
+    $('#subtips').innerHTML=L.join('');
+  }
+
+
+  // ---------- 사진작가 인물 공식 (세로·렌즈·발끝·카메라 높이·빛·빼기) ----------
+  function proTips(sub,m,st,bg){
+    var L=[];function add(c,t){L.push('<li class="'+c+'">'+t+'</li>')}
+    var has=sub&&!sub.none,person=has&&sub.kind==='person',b=has?sub.bb:null,f=has?sub.faces[0]:null,kp=has&&sub.members[0]&&sub.members[0].kp;
+    var land=st.w/st.h>1.05,f35=EXIF&&EXIF.f35?EXIF.f35:null;
+    function P(k){return kp&&kp[k]&&kp[k][2]>0.3?kp[k]:null}
+    function avgY(a,c){var p=P(a),q=P(c);return p&&q?(p[1]+q[1])/2:p?p[1]:q?q[1]:null}
+    if(person){
+      // 1) 세로 구도
+      if(land&&sub.members.length===1&&b.h>0.45)add('warn','인물 한 명은 <b>세로로</b> 찍는 게 유리해요. 가로는 양옆 배경이 많이 들어가 인물이 작아지고, 폰 광각 렌즈의 가장자리 늘어짐도 커져요.');
+      else if(!land)add('good','세로 구도로 찍어 인물이 화면을 잘 채워요.');
+      // 2) 렌즈와 왜곡
+      var close=(f&&f.h>0.12)||(!P('leftAnkle')&&!P('rightAnkle')&&b.h>0.7);
+      if(f35){var zoom=(f35/26).toFixed(1).replace('.0','');
+        if(f35<=30&&close)add('warn','1× 광각(약 '+f35+'mm)으로 가까이 찍어 얼굴·몸이 늘어나 보일 수 있어요. 한두 걸음 물러나 <b>2× 또는 3× 줌</b>으로 찍으면 왜곡이 줄고 배경이 압축돼 인물이 돋보여요.');
+        else if(f35>=45)add('good',zoom+'× 줌(약 '+f35+'mm)으로 찍어 얼굴 왜곡이 적고 배경이 정리돼 보여요.');
+        else if(f35<=30&&!close)add('','1× 광각으로 전신·배경을 넓게 담았어요. 광각은 가장자리가 늘어나니 인물을 화면 가운데 쪽에 두는 게 안전해요.')}
+      else if(f&&f.h>0.15)add('','가까이 찍는 인물은 1×보다 2×·3× 줌으로 물러나서 찍으면 얼굴 왜곡이 줄어요. (이 사진에는 렌즈 정보가 없어 크기로만 판단했어요)');
+      if(f&&(f35==null||f35<=30)&&f.h>0.08){var fx=f.x+f.w/2,fy=f.y+f.h/2;if(fx<1/3||fx>2/3||fy<1/3&&f.y<0.04)add('warn','광각에서는 얼굴이 가장자리 칸에 있으면 늘어나 보여요. 격자 9칸 중 <b>가운데 칸(5번 존)</b> 쪽으로 얼굴을 옮기세요.')}
+      // 3) 전신: 발끝 위치와 카메라 높이(다리 비율)
+      var hipY=avgY('leftHip','rightHip'),ankY=avgY('leftAnkle','rightAnkle'),kneeY=avgY('leftKnee','rightKnee');
+      if(ankY!=null&&hipY!=null&&ankY>hipY){
+        var sitting=(kneeY!=null&&(kneeY-hipY)<0.35*(ankY-hipY))||(ankY-hipY)<0.3*Math.max(0.05,ankY-sub.ay);
+        if(sitting)add('','앉거나 쪼그린 모습은 정면에서 찍으면 접힌 다리가 짧아 보여요. 촬영자가 <b>사선으로 옮겨</b> 서고 다리를 앞으로 펴게 하면 옆선부터 발끝까지 보여 길이감이 살아요.');
+        else{
+          var ratio=(ankY-hipY)/Math.max(0.05,ankY-sub.ay),gap=1-Math.max(P('leftAnkle')?P('leftAnkle')[1]:0,P('rightAnkle')?P('rightAnkle')[1]:0)-0.02;
+          if(ratio<0.47)add('warn','다리가 몸에 비해 짧아 보여요 (다리 비율 '+Math.round(ratio*100)+'%). 카메라가 높을 때 생겨요. 폰을 <b>배꼽~허리 높이</b>로 낮추고 살짝 위로 기울여 찍으세요. 폰을 거꾸로 들면 렌즈가 아래로 가서 쉽게 낮출 수 있어요.');
+          else if(ratio>=0.52)add('good','다리 비율이 좋아요 ('+Math.round(ratio*100)+'%). 카메라 높이가 잘 맞았어요.');
+          if(gap>0.07)add('warn','발 아래 여백이 약 '+Math.round(gap*100)+'%예요. <b>발끝을 화면 아래 끝에</b> 맞추고 남는 공간은 머리 위로 주면 다리가 길어 보여요.');
+          else if(gap>=-0.01)add('good','발끝이 화면 아래쪽에 붙어 있어 키와 다리가 길어 보여요.');
+          if(P('leftAnkle')&&P('rightAnkle')&&Math.abs(P('leftAnkle')[1]-P('rightAnkle')[1])<0.01&&Math.abs(P('leftAnkle')[0]-P('rightAnkle')[0])<b.w*0.25)add('','두 발을 나란히 모으기보다 한쪽 다리를 앞으로 내밀어 사선으로 서면 비율이 더 좋아 보여요.');
+        }
+      }
+      // 4) 빛: 얼굴·상체에 강한 직사광
+      var hr=f?[f.x,f.y,f.w,f.h]:[sub.ax-Math.min(0.08,b.w*0.3),sub.ay-Math.min(0.06,b.h*0.08),Math.min(0.16,b.w*0.6),Math.min(0.12,b.h*0.16)],hi=0,k=0;
+      for(var y=Math.max(0,Math.floor(hr[1]*st.h));y<Math.min(st.h,Math.ceil((hr[1]+hr[3])*st.h));y++)for(var x=Math.max(0,Math.floor(hr[0]*st.w));x<Math.min(st.w,Math.ceil((hr[0]+hr[2])*st.w));x++){var g=st.g[y*st.w+x];if(g>245)hi++;k++}
+      if(k>=6&&hi/k>0.08&&st.dark>0.05)add('warn','얼굴 쪽이 하얗게 날아갔어요. 한낮 강한 직사광 같아요. <b>그늘로 옮기거나, 해가 낮은 시간의 45° 옆빛</b>, 흐린 날 빛이 피부를 부드럽게 담아요.');
+      // 5) 자연스러운 표정·포즈
+      add('','카메라를 정면으로 보기보다 다른 곳을 보게 하거나, 가방·책·카메라 같은 소품을 손에 들게 하면 손과 표정이 자연스러워져요. "하나, 둘, 셋" 대신 대화하다 표정이 풀린 순간을 찍어보세요.');
+    }
+    // 6) 빼기
+    var dist=has&&sub.objs.some(function(o){return sub.members.indexOf(o)<0&&o.a>0.02&&(o.x<0.05||o.y<0.05||o.x+o.w>0.95||o.y+o.h>0.95)});
+    if(st.edgeMass>0.3||dist)add('warn','사진은 더하기가 아니라 <b>빼기</b>예요. 화면을 X자로 훑어보고 가장자리에 걸린 물건·사람을 빼면 주인공이 살아나요.');
+    // 7) 렌즈 얼룩
+    var spread=0;(function(){var a=Array.prototype.slice.call(st.g).sort(function(p,q){return p-q});spread=(a[Math.floor(a.length*0.95)]-a[Math.floor(a.length*0.05)])/255})();
+    if(spread<0.45&&st.lapVar<60&&st.mL>130)add('warn','전체가 뿌옇고 흐려요. 렌즈에 지문이 묻었을 수 있으니 찍기 전에 옷으로라도 <b>렌즈를 닦아</b> 주세요.');
+    // 8) 꽃·풍경
+    if(bg.flowers>0.12||(has&&sub.kind==='plant'))add('','꽃은 해를 등지지 말고 <b>꽃 뒤에서 빛이 들어오는 역광</b>으로 찍으면 꽃잎 색과 결이 살아나요.');
+    if(!person&&bg.sky>0.12)add('','풍경은 모든 걸 다 담기보다 주제(나무·산·건물)를 3분할 지점에 두고 나머지는 여백으로 비워두면 깔끔해요.');
+    if(has&&sub.kind==='animal')add('','반려동물·아이는 내려다보지 말고 <b>눈높이까지 몸을 낮춰</b> 찍고, 움직임이 많으면 연사로 찍어 고르세요.');
+    if(!L.length)add('','이 사진에는 인물 공식으로 따로 볼 부분이 없어요.');
+    $('#pro').innerHTML=L.join('');
+  }
+
+  // ---------- 외부 AI (Gemini / ChatGPT) ----------
+  var AIC={p:'',key:'',model:''};
+  try{var sv=JSON.parse(localStorage.getItem('gc_ai')||'null');if(sv)AIC=sv}catch(e){}
+  function aiReady(){return!!(AIC.p&&AIC.key&&AIC.model)}
+  function aiSave(){try{localStorage.setItem('gc_ai',JSON.stringify(AIC))}catch(e){}aiUI()}
+  function aiUI(){$('#aiprov').value=AIC.p||'';$('#aikey').value=AIC.key||'';
+    var ms=$('#aimodel');if(AIC.model&&![].some.call(ms.options,function(o){return o.value===AIC.model})){var op=document.createElement('option');op.value=op.textContent=AIC.model;ms.appendChild(op)}ms.value=AIC.model||'';
+    $('#aistate').textContent=aiReady()?'· 켜짐 ('+(AIC.p==='gemini'?'Gemini':'ChatGPT')+')':'· 꺼짐'}
+  function vnum(id){var m=id.match(/(\d+(?:\.\d+)*)/);return m?m[1].split('.').map(Number):[0]}
+  function vcmp(a,b){var x=vnum(a),y=vnum(b);for(var i=0;i<Math.max(x.length,y.length);i++){var d=(y[i]||0)-(x[i]||0);if(d)return d}return a<b?-1:1}
+  function aiFetch(url,opt,ms){var c=window.AbortController?new AbortController():null,t=setTimeout(function(){c&&c.abort()},ms||45000);if(c)opt.signal=c.signal;
+    return safeFetch(url,opt).then(function(r){clearTimeout(t);return r.text().then(function(tx){var j=null;try{j=JSON.parse(tx)}catch(e){}
+      if(!r.ok){var m=(j&&j.error&&(j.error.message||j.error.status))||('HTTP '+r.status);
+        if(r.status===400||r.status===401||r.status===403)throw new Error('키가 맞지 않거나 권한이 없어요 ('+m+')');
+        if(r.status===429)throw new Error('사용 한도를 넘었어요. 잠시 뒤 다시 하거나 요금제·한도를 확인해 주세요 ('+m+')');
+        throw new Error(m)}return j})},function(e){clearTimeout(t);throw new Error(e&&e.name==='AbortError'?'응답이 너무 늦어요. 다시 시도해 주세요.':'네트워크에 연결할 수 없어요.')})}
+  function aiModels(p,key){
+    if(p==='gemini')return aiFetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(key),{method:'GET'},20000).then(function(j){
+      var ids=(j.models||[]).filter(function(m){return(m.supportedGenerationMethods||[]).indexOf('generateContent')>=0}).map(function(m){return m.name.replace(/^models\//,'')})
+        .filter(function(id){return/^gemini/.test(id)&&!/(tts|image|live|audio|embed|transcri|translate|robotics|computer)/.test(id)});
+      var stable=ids.filter(function(id){return/^gemini-[\d.]+-flash$/.test(id)}).sort(vcmp);
+      var rest=ids.filter(function(id){return stable.indexOf(id)<0}).sort(vcmp);
+      return stable.concat(rest)});
+    return aiFetch('https://api.openai.com/v1/models',{method:'GET',headers:{Authorization:'Bearer '+key}},20000).then(function(j){
+      var ids=(j.data||[]).map(function(m){return m.id}).filter(function(id){return/^(gpt|o\d|chatgpt)/.test(id)&&!/(audio|realtime|transcri|tts|image|search|embedding|instruct|codex|moderation|16k|0301|0613)/.test(id)});
+      var mini=ids.filter(function(id){return/^gpt-[\d.]+-mini$/.test(id)}).sort(vcmp),full=ids.filter(function(id){return/^gpt-[\d.]+$/.test(id)}).sort(vcmp);
+      var rest=ids.filter(function(id){return mini.indexOf(id)<0&&full.indexOf(id)<0}).sort(vcmp);
+      return mini.concat(full,rest)});
+  }
+  $('#aiprov').addEventListener('change',function(){AIC.p=this.value;AIC.model='';$('#aimodel').innerHTML='<option value="">연결 확인을 누르면 자동으로 골라요</option>';if(!AIC.p){aiSave();$('#aimsg').textContent='AI 분석을 껐어요.'}});
+  $('#aimodel').addEventListener('change',function(){AIC.model=this.value;aiSave()});
+  $('#aiclear').addEventListener('click',function(){AIC={p:'',key:'',model:''};aiSave();$('#aimodel').innerHTML='<option value="">연결 확인을 누르면 자동으로 골라요</option>';$('#aimsg').textContent='키를 지웠어요.'});
+  $('#aicheck').addEventListener('click',function(){
+    var p=$('#aiprov').value,key=$('#aikey').value.trim(),msg=$('#aimsg');
+    if(!p){msg.textContent='먼저 AI를 골라주세요.';return}if(!key){msg.textContent='API 키를 붙여넣어 주세요.';return}
+    msg.textContent='연결 확인 중…';
+    aiModels(p,key).then(function(ids){
+      if(!ids.length)throw new Error('이 키로 쓸 수 있는 사진 분석 모델을 찾지 못했어요.');
+      var keep=AIC.p===p&&ids.indexOf(AIC.model)>=0?AIC.model:ids[0];
+      AIC={p:p,key:key,model:keep};
+      $('#aimodel').innerHTML=ids.slice(0,25).map(function(id){return'<option value="'+esc(id)+'">'+esc(id)+'</option>'}).join('');
+      aiSave();msg.textContent='연결됐어요. '+keep+' 모델로 분석해요. 이제 사진을 올리면 AI 분석이 함께 나와요.';
+    }).catch(function(e){msg.textContent='연결 실패: '+e.message});
+  });
+  aiUI();
+  $('#advon').checked=advOn();$('#advon').addEventListener('change',function(){try{localStorage.setItem('gc_adv',this.checked?'1':'0')}catch(e){}});
+
+  var AI_PROMPT=function(){return[
+    '너는 사진 구도 코치야. 첨부한 사진을 보고 아래 JSON 한 개만 출력해. 설명 문장이나 코드블록 없이 JSON만.',
+    '좌표는 모두 사진 너비·높이 대비 0~1 사이 비율 [x, y, w, h] (왼쪽 위 기준).',
+    '{',
+    ' "place": "어디서 찍었는지 짧게 (예: 카페 창가, 해변, 도심 골목, 실내 거실)",',
+    ' "scene": "어떤 장면인지 한 문장",',
+    ' "subjects": [{"name":"한국어 이름","kind":"person|animal|food|vehicle|plant|interior|other","box":[x,y,w,h],"main":true}],  // 눈에 띄는 것 최대 6개, 주인공 하나만 main true',
+    ' "eye": [x,y] 또는 null,  // 주인공이 사람·동물이면 두 눈의 가운데 위치',
+    ' "guide": "아래 구도 id 중 이 장면에 가장 잘 어울리는 하나",',
+    ' "guide_reason": "그 구도를 고른 이유 한 문장",',
+    ' "score": 0~100 정수,  // 지금 사진의 구도·조화 점수',
+    ' "good": ["잘된 점", ...],  // 최대 3개, 구체적으로',
+    ' "fix": ["고칠 점과 어떻게 고칠지 행동", ...],  // 최대 4개, 사진을 찍는 사람이 바로 따라 할 수 있게',
+    ' "angle": "추천 촬영 위치·높이·각도 한 문장",',
+    ' "light": "빛·색감 조언 한 문장",',
+    ' "search_en": "같은 장소·피사체를 잘 찍은 참고 사진을 찾기 위한 영어 검색어 2~4단어 (예: cafe latte overhead, beach portrait sunset)"',
+    '}',
+    '구도 id 목록: '+GORDER.map(function(id){return id+'('+GUIDES[id].n+': '+GUIDES[id].sc+')'}).join(', '),
+    '모든 문장은 한국어 존댓말(~요체)로 짧고 구체적으로.'].join('\n')};
+  function imgB64(src,w,h,max,rg){
+    rg=rg||{x0:0,y0:0,s:1};var sw=w*rg.s,sh=h*rg.s,sc=Math.min(1,max/Math.max(sw,sh)),c=document.createElement('canvas');
+    c.width=Math.round(sw*sc);c.height=Math.round(sh*sc);c.getContext('2d').drawImage(src,rg.x0*w,rg.y0*h,sw,sh,0,0,c.width,c.height);
+    return c.toDataURL('image/jpeg',0.85).split(',')[1];
+  }
+  function parseAI(tx){
+    tx=String(tx||'').replace(/^[\s\S]*?```(?:json)?/i,function(m){return m.indexOf('```')>=0?'':m}).replace(/```[\s\S]*$/,'');
+    var a=tx.indexOf('{'),b=tx.lastIndexOf('}');if(a<0||b<a)throw new Error('AI 답을 읽지 못했어요.');
+    var j=JSON.parse(tx.slice(a,b+1));
+    function str(v,n){return typeof v==='string'?v.slice(0,n||200):''}
+    function arr(v,n){return Array.isArray(v)?v.filter(function(x){return typeof x==='string'}).slice(0,n).map(function(x){return x.slice(0,220)}):[]}
+    function bx(v){return Array.isArray(v)&&v.length===4&&v.every(function(n){return typeof n==='number'&&isFinite(n)})?(v.some(function(n){return n>1.5})?v.map(function(n){return n/1000}):v):null}
+    var KINDS=['person','animal','food','vehicle','plant','interior','other'];
+    var subs=(Array.isArray(j.subjects)?j.subjects:[]).slice(0,6).map(function(o){return{name:str(o&&o.name,30)||'피사체',kind:KINDS.indexOf(o&&o.kind)>=0?o.kind:'other',box:bx(o&&o.box),main:!!(o&&o.main)}}).filter(function(o){return o.box});
+    var eye=Array.isArray(j.eye)&&j.eye.length===2&&j.eye.every(function(n){return typeof n==='number'})?(j.eye[0]>1.5?[j.eye[0]/1000,j.eye[1]/1000]:j.eye):null;
+    return{place:str(j.place,40),scene:str(j.scene,160),subjects:subs,eye:eye,guide:GUIDES[j.guide]?j.guide:null,reason:str(j.guide_reason,160),
+      score:typeof j.score==='number'?Math.round(clamp(j.score,0,100)):null,good:arr(j.good,3),fix:arr(j.fix,4),angle:str(j.angle,160),light:str(j.light,160),search:str(j.search_en,60).replace(/[^a-zA-Z0-9 \-]/g,' ').trim()};
+  }
+  // imgs: [{b64,mime}] 목록. 답은 텍스트(JSON 문자열)
+  function aiCall(P,imgs){
+    if(AIC.p==='gemini')return aiFetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(AIC.model)+':generateContent?key='+encodeURIComponent(AIC.key),{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({contents:[{role:'user',parts:[{text:P}].concat(imgs.map(function(m){return{inline_data:{mime_type:m.mime||'image/jpeg',data:m.b64}}}))}],generationConfig:{responseMimeType:'application/json',temperature:0.4}})},60000)
+        .then(function(j){var c=j&&j.candidates&&j.candidates[0];if(!c||!c.content)throw new Error('AI가 답하지 않았어요'+(j&&j.promptFeedback&&j.promptFeedback.blockReason?' ('+j.promptFeedback.blockReason+')':'')+'.');return(c.content.parts||[]).map(function(p){return p.text||''}).join('')});
+    return aiFetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+AIC.key},
+          body:JSON.stringify({model:AIC.model,response_format:{type:'json_object'},messages:[{role:'user',content:[{type:'text',text:P}].concat(imgs.map(function(m){return{type:'image_url',image_url:{url:'data:'+(m.mime||'image/jpeg')+';base64,'+m.b64}}}))}]})},60000)
+        .then(function(j){var c=j&&j.choices&&j.choices[0];if(!c)throw new Error('AI가 답하지 않았어요.');return c.message&&c.message.content||''});
+  }
+  function aiAnalyze(src,live,rg){
+    var w=live?src.videoWidth:src.naturalWidth,h=live?src.videoHeight:src.naturalHeight,b64=imgB64(src,w,h,live?768:1024,rg);
+    return aiCall(AI_PROMPT(),[{b64:b64}]).then(parseAI);
+  }
+  // AI가 찾은 피사체를 인식 결과에 합치기 (폰 안 인식과 겹치면 폰 쪽 상자를 쓰고 이름만 AI 것으로)
+  function mergeAI(det,air){
+    if(!air||!air.subjects.length)return det;
+    var d={object:(det?det.object:[]).map(function(o){return Object.assign({},o)}),face:det?det.face:[],body:det?det.body:[]};
+    air.subjects.forEach(function(s){
+      var hit=null;d.object.forEach(function(o){if(groupOf(o.label)===s.kind&&iou(o.b,s.box)>0.3)hit=o});
+      if(hit){hit.ko=s.name;if(s.main)hit.score=Math.max(hit.score,0.9)}
+      else d.object.push({label:'ai-'+s.name,ko:s.name,kind:s.kind,score:s.main?0.92:0.6,b:s.box,ai:true});
+    });
+    if(air.eye){var mainS=air.subjects.filter(function(s){return s.main})[0];
+      if(mainS&&(mainS.kind==='person'||mainS.kind==='animal'))d.object.forEach(function(o){if(o.ko===mainS.name&&!o.kp)o.kp={leftEye:[air.eye[0],air.eye[1],0.9]}})}
+    return d;
+  }
+  function aiStatus(){var m=AIR.subjects.filter(function(x){return x.main})[0];
+    $('#status').textContent='AI가 '+(AIR.place?AIR.place+'에서 ':'')+(m?jo(m.name,'을','를')+' 주인공으로 ':'')+'봤어요.'+(AIR.guide?' '+GUIDES[AIR.guide].n+' 구도로 평가했어요.':'')}
+  function renderAI(r){
+    var el=$('#aires');
+    if(!r){el.style.display='none';el.innerHTML='';return}
+    el.style.display='block';
+    var who=(AIC.p==='gemini'?'Gemini':'ChatGPT')+' · '+esc(AIC.model);
+    if(r==='loading'){el.innerHTML='<h3>AI 분석</h3><p class="meta">'+who+'가 사진을 보는 중…</p>';return}
+    if(r.error){el.innerHTML='<h3>AI 분석</h3><p class="meta">'+who+'</p><p>AI 분석을 받지 못했어요: '+esc(r.error)+'</p><p class="meta">위쪽 AI 분석 연결에서 키와 모델을 확인해 주세요. 폰 안 분석 결과는 그대로 보여요.</p>';return}
+    var subs=r.subjects.map(function(s){return'<span class="chip'+(s.main?' main':'')+'">'+esc(s.name)+(s.main?' · 주인공':'')+'</span>'}).join(' ');
+    el.innerHTML='<h3>AI 분석</h3><p class="meta">'+who+'</p>'+
+      (r.place?'<p class="place">'+esc(r.place)+'</p>':'')+(r.scene?'<p>'+esc(r.scene)+'</p>':'')+
+      (subs?'<div class="row2">'+subs+'</div>':'')+
+      (r.guide?'<p><b>어울리는 구도: '+esc(GUIDES[r.guide].n)+'</b>'+(r.reason?' — '+esc(r.reason):'')+'</p>':'')+
+      (r.score!=null?'<p class="meta">AI가 본 지금 사진 점수: '+r.score+'점</p>':'')+
+      ((r.good.length||r.fix.length)?'<ul>'+r.good.map(function(t){return'<li class="good">'+esc(t)+'</li>'}).join('')+r.fix.map(function(t){return'<li class="warn">'+esc(t)+'</li>'}).join('')+'</ul>':'')+
+      (r.angle?'<p><b>각도</b> '+esc(r.angle)+'</p>':'')+(r.light?'<p><b>빛·색</b> '+esc(r.light)+'</p>':'');
+  }
+
+
+  // ---------- 참고 예시 (Openverse, CC0·퍼블릭 도메인만) ----------
+  var KIND_EN={person:'portrait',animal:'animal',food:'food',vehicle:'car',plant:'plant',interior:'interior',other:''};
+  var GUIDE_EN={thirds:'rule of thirds',golden:'golden ratio',center:'symmetry',diagonal:'diagonal',triangle:'group',space:'minimal',portrait:'portrait',closeup:'face portrait',fullbody:'full body portrait',legs:'full body portrait',couple:'couple',tshape:'beach portrait',foryou:'food',lshape:'coffee dessert',square:'food flat lay',radial:'flower',horizon:'landscape horizon',sky:'sunset sky',scurve:'winding road',vanish:'street perspective',mirror:'reflection lake',frame:'window frame'};
+  function refQuery(m){
+    if(AIR&&AIR.search)return AIR.search;
+    if(SCN){var sp=SCN.subjects[0],pl=SCN.places[0];return(sp.p>=0.15?sp.en.replace(/^(a|an|the) /,'')+' ':'')+pl.en.replace(/^(a|an|the) /,'')}
+    var k=m&&m.sub?KIND_EN[m.sub.kind]:'',g=m?GUIDE_EN[m.gid]:'';
+    var q=[g,k].filter(Boolean).join(' ').split(' ').filter(function(w,i,a){return a.indexOf(w)===i}).join(' ');
+    return q||'landscape photography';
+  }
+  function ovSearch(q){
+    return safeFetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(q)+'&license=cc0,pdm&category=photograph&mature=false&page_size=20',{method:'GET'})
+      .then(function(r){if(!r.ok)throw new Error('예시 검색 실패 (HTTP '+r.status+')');return r.json()})
+      .then(function(j){return(j.results||[]).filter(function(x){return x.thumbnail&&(!x.width||x.width>=640)})});
+  }
+  function findRefs(q){
+    return ovSearch(q).then(function(list){
+      if(list.length>=3)return list;
+      var short=q.split(' ').slice(0,2).join(' ');
+      return short&&short!==q?ovSearch(short).then(function(l2){return list.concat(l2)}):list;
+    }).then(function(list){var seen={};return list.filter(function(x){if(seen[x.id])return false;seen[x.id]=1;return true}).slice(0,8)});
+  }
+  var REFS=[];
+  function renderRefs(list,q,msg){
+    REFS=list||[];
+    $('#refnote').textContent=msg||(REFS.length?'검색어 "'+q+'" · 저작권 없는 사진(CC0·퍼블릭 도메인)이에요. 제목을 누르면 원본 출처가 열려요.':'비슷한 예시 사진을 찾지 못했어요.');
+    $('#refs').innerHTML=REFS.map(function(x,i){var lic=x.license==='pdm'?'퍼블릭 도메인':'CC0';
+      return'<figure data-i="'+i+'"><img src="'+esc(x.thumbnail)+'" alt="'+esc(x.title||'참고 예시 '+(i+1))+'" loading="lazy" referrerpolicy="no-referrer"><figcaption><span class="tag">예시 '+(i+1)+'</span><br>'+
+        (x.foreign_landing_url?'<a href="'+esc(x.foreign_landing_url)+'" target="_blank" rel="noopener">'+esc((x.title||'출처').slice(0,40))+'</a>':esc((x.title||'').slice(0,40)))+'<br>'+esc((x.creator||'작가 미상').slice(0,30))+' · '+lic+'</figcaption></figure>'}).join('');
+  }
+  function toB64(url){
+    return safeFetch(url,{method:'GET'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
+      return new Promise(function(res,rej){var fr=new FileReader();fr.onload=function(){var s=String(fr.result);res({b64:s.split(',')[1],mime:(s.match(/^data:([^;]+)/)||[])[1]||'image/jpeg'})};fr.onerror=rej;fr.readAsDataURL(b)})});
+  }
+  function compareRefs(img,my){
+    var el=$('#refcmp');if(!aiReady()||REFS.length<2){el.style.display='none';return}
+    el.style.display='block';el.innerHTML='<p class="meta" style="margin:0">AI가 내 사진과 예시 사진을 비교하는 중…</p>';
+    var picks=REFS.slice(0,4);
+    Promise.all(picks.map(function(x){return toB64(x.thumbnail).catch(function(){return null})})).then(function(arr){
+      var ok=[],idx=[];arr.forEach(function(a,i){if(a&&ok.length<3){ok.push(a);idx.push(i)}});
+      if(!ok.length)throw new Error('예시 사진을 불러오지 못했어요.');
+      var P=['첫 번째 사진은 사용자가 찍은 사진이고, 나머지 '+ok.length+'장은 비슷한 장면의 참고 예시야. 예시 번호는 두 번째 사진부터 1, 2, 3.',
+        '예시 중 구도가 좋은 것을 기준으로 사용자의 사진과 구도·피사체 배치·여백·각도·빛을 비교해서 JSON 한 개만 출력해. 설명이나 코드블록 없이.',
+        '{"best": 가장 참고할 만한 예시 번호(정수) 또는 null, "summary": "비교 요약 한두 문장", "borrow": ["예시에서 따라 할 점을 찍는 사람이 바로 할 수 있는 행동으로", ...최대 3개], "keep": ["지금 사진이 이미 잘한 점", ...최대 2개], "gap": 예시 대비 부족한 정도 0~50 정수}',
+        '예시가 주제와 너무 다르거나 구도가 별로면 best를 null로 하고 summary에 그렇게 말해. 한국어 존댓말(~요체)로 짧고 구체적으로.'].join('\n');
+      return aiCall(P,[{b64:imgB64(img,img.naturalWidth,img.naturalHeight,1024)}].concat(ok)).then(function(tx){
+        var a=tx.indexOf('{'),b=tx.lastIndexOf('}');var j=JSON.parse(tx.slice(a,b+1));
+        var best=typeof j.best==='number'&&j.best>=1&&j.best<=idx.length?idx[j.best-1]:null;
+        function arr2(v,n){return Array.isArray(v)?v.filter(function(x){return typeof x==='string'}).slice(0,n):[]}
+        return{best:best,summary:typeof j.summary==='string'?j.summary.slice(0,240):'',borrow:arr2(j.borrow,3),keep:arr2(j.keep,2),gap:typeof j.gap==='number'?Math.round(clamp(j.gap,0,50)):null};
+      });
+    }).then(function(r){
+      if(my!==token)return;
+      document.querySelectorAll('#refs figure').forEach(function(f){f.classList.toggle('best',r.best!=null&&+f.dataset.i===r.best)});
+      el.innerHTML='<h3 style="margin:0 0 6px;font-size:16px">예시와 비교한 AI 평가</h3>'+
+        (r.best!=null?'<p><b>예시 '+(r.best+1)+'</b> 기준으로 비교했어요'+(r.gap!=null?' · 예시보다 약 '+r.gap+'점 부족해요':'')+'.</p>':'')+
+        (r.summary?'<p>'+esc(r.summary)+'</p>':'')+
+        '<ul>'+r.borrow.map(function(t){return'<li class="warn">'+esc(t)+'</li>'}).join('')+r.keep.map(function(t){return'<li class="good">'+esc(t)+'</li>'}).join('')+'</ul>';
+    }).catch(function(e){if(my!==token)return;el.innerHTML='<p>예시와 비교하지 못했어요: '+esc(e.message||'알 수 없는 오류')+'</p>'});
+  }
+  var refDone=0;
+  function runRefs(img,my){
+    if(refDone===my)return;refDone=my;
+    var q=refQuery(lastM);
+    $('#refcmp').style.display='none';renderRefs([],q,'"'+q+'" 예시 사진을 찾는 중…');
+    findRefs(q).then(function(list){if(my!==token)return;renderRefs(list,q);compareRefs(img,my)})
+      .catch(function(e){if(my!==token)return;renderRefs([],q,'예시 사진을 불러오지 못했어요 ('+esc(e.message)+'). 인터넷 연결을 확인해 주세요.')});
+  }
+
+
+  // ---------- 폰 AI: MobileCLIP(장소·피사체) + RMBG(주인공 분리) ----------
+  // 단어장: [한국어, 영어(검색·CLIP용), 어울리는 구도 순서]
+  var PLACES=[['카페','a cafe interior','lshape square foryou thirds'],['식당','a restaurant','square foryou lshape'],['주방','a kitchen','square thirds'],['거실','a living room','frame vanish thirds'],
+    ['침실','a bedroom','frame thirds space'],['사무실','an office','vanish thirds'],['도서관·서점','a library or bookstore','vanish frame'],['전시장·미술관','an art gallery or museum','center frame space'],
+    ['공연장','a concert stage','center thirds'],['쇼핑몰','a shopping mall','vanish thirds'],['지하철·역','a subway station','vanish diagonal'],['공항','an airport','vanish space'],
+    ['도심 거리','a city street','vanish diagonal thirds'],['골목길','a narrow alley','vanish frame'],['도시 야경','a city at night','horizon vanish mirror'],['건물 외관','the exterior of a building','center diagonal golden'],
+    ['다리','a bridge','diagonal vanish'],['공원','a park','thirds scurve space'],['꽃밭·정원','a flower garden','radial thirds space'],['숲','a forest','vanish frame thirds'],
+    ['산','a mountain','horizon sky triangle'],['들판·초원','a meadow','horizon sky space'],['해변','a beach','horizon tshape space sky'],['바다','the open sea','horizon sky space'],
+    ['호수·강','a lake or river','mirror horizon scurve'],['폭포','a waterfall','center frame'],['눈 덮인 풍경','a snowy landscape','space horizon'],['사막','a desert','space scurve horizon'],
+    ['노을 하늘','a sunset sky','sky horizon'],['밤하늘','a night sky with stars','sky horizon'],['캠핑장','a campsite','thirds foryou'],['수영장','a swimming pool','diagonal space'],
+    ['놀이공원','an amusement park','thirds diagonal'],['경기장','a stadium','vanish center'],['사찰·한옥','a korean traditional temple or hanok','center frame'],['성당·교회','a church interior','center vanish'],
+    ['시장','a traditional market','vanish thirds'],['차 안','the inside of a car','frame closeup'],['창가','a spot by the window','frame space thirds'],['계단','a staircase','diagonal vanish scurve'],
+    ['결혼식','a wedding','center couple portrait'],['파티','a party','foryou triangle'],['사진 스튜디오','a photo studio','portrait closeup center'],['헬스장','a gym','fullbody diagonal'],['테이블 위','a table top seen from above','square radial'],['장미 정원','a rose garden','portrait center space'],['숲속 산책로','a forest trail','vanish frame scurve'],['연못','a garden pond','mirror diagonal space'],['기찻길','old railway tracks','vanish diagonal'],['나무 데크 다리','a wooden footbridge in a forest','diagonal frame scurve'],['한옥 대문','a traditional korean wooden gate','center frame']];
+  var SUBJ=[['사람','a person','person','portrait thirds'],['얼굴 셀카','a close-up selfie of a face','person','closeup'],['아이','a child','person','portrait closeup'],['아기','a baby','person','closeup center'],
+    ['커플','a couple','person','couple'],['단체 사진','a group of people','person','triangle center'],['전신 사진','a full body photo of a person','person','fullbody legs'],['뒷모습','a person seen from behind','person','space tshape'],
+    ['손','hands','person','center diagonal'],['강아지','a dog','animal','thirds closeup'],['고양이','a cat','animal','thirds closeup'],['새','a bird','animal','space thirds'],['물고기','fish in an aquarium','animal','center space'],
+    ['커피','a cup of coffee','food','lshape center'],['라테 아트','latte art','food','radial center'],['음료','a drink in a glass','food','lshape thirds'],['칵테일·맥주','a cocktail or beer','food','lshape thirds'],
+    ['와인','a glass of wine','food','lshape thirds'],['케이크','a slice of cake','food','lshape diagonal'],['디저트','a dessert','food','lshape square'],['빵','bread and pastries','food','square diagonal'],
+    ['피자','a pizza','food','square radial'],['파스타','a plate of pasta','food','square center'],['스테이크','a steak','food','square diagonal'],['초밥','sushi','food','diagonal square'],
+    ['라면·국수','a bowl of noodles','food','center radial'],['한식 상차림','a korean meal with many side dishes','food','square'],['비빔밥','bibimbap','food','radial square'],['고기 구이','korean barbecue on a grill','food','diagonal square'],
+    ['치킨','fried chicken','food','square diagonal'],['햄버거','a hamburger','food','center thirds'],['샐러드','a salad bowl','food','square radial'],['과일','fruit','food','square triangle'],
+    ['아이스크림','an ice cream','food','center lshape'],['음식 플레이팅','plated food seen from above','food','square radial'],['꽃','a flower','plant','radial space golden'],['꽃다발','a bouquet of flowers','plant','center thirds'],
+    ['나무','a tree','plant','space thirds'],['벚꽃','cherry blossoms','plant','frame space diagonal'],['단풍','autumn leaves','plant','frame diagonal'],['화분','a potted plant','plant','center space'],
+    ['자동차','a car','vehicle','diagonal thirds'],['자전거','a bicycle','vehicle','diagonal space'],['오토바이','a motorcycle','vehicle','diagonal'],['기차','a train','vehicle','vanish diagonal'],
+    ['비행기','an airplane','vehicle','sky space'],['배','a boat','vehicle','horizon space'],['건물','a building','other','center diagonal'],['탑·랜드마크','a tower or landmark','other','center tshape sky'],
+    ['다리','a bridge','other','diagonal vanish'],['도로','a road','other','scurve vanish'],['산책로','a walking path','other','scurve vanish'],['계단','stairs','other','diagonal scurve'],
+    ['창문','a window','other','frame'],['문','a door','other','frame center'],['산','a mountain','other','horizon triangle'],['파도','ocean waves','other','horizon'],
+    ['구름','clouds in the sky','other','sky'],['노을','a sunset','other','sky horizon'],['달','the moon','other','space sky'],['불꽃놀이','fireworks','other','sky center'],
+    ['야경 불빛','city lights at night','other','horizon mirror'],['물에 비친 반영','a reflection in water','other','mirror'],['그림자','shadows','other','diagonal space'],['가방','a handbag','other','center space'],
+    ['신발','a pair of shoes','other','diagonal center'],['옷차림','an outfit','person','fullbody center'],['책','a book','other','square diagonal'],['노트북','a laptop on a desk','other','square diagonal'],
+    ['휴대폰','a smartphone','other','center square'],['시계','a wristwatch','other','center space'],['화장품','a cosmetics product','other','center space'],['향수','a perfume bottle','other','center space'],
+    ['인형·피규어','a toy figure','other','center thirds'],['캔들','a candle','other','center space'],['간판','a shop sign','other','frame center'],['벽화','a mural','other','center space'],
+    ['조각상','a statue','other','center thirds'],['의자','a chair','interior','space center'],['침대','a bed','interior','frame center'],['실내 인테리어','an interior design of a room','interior','vanish frame'],['무당벌레','a ladybug','animal','space diagonal'],['나비','a butterfly','animal','space golden'],['벌','a bee on a flower','animal','space center'],['곤충','an insect close-up','animal','space diagonal'],['잠자리','a dragonfly','animal','space'],['수국','hydrangea flowers','plant','radial golden space'],['장미','roses','plant','radial center'],['해바라기','sunflowers','plant','sky center'],['데이지','daisies','plant','space thirds'],['금붕어·잉어','goldfish or koi in a pond','animal','diagonal space'],['카메라','a camera','other','center diagonal'],['옛 기차 객차','an old train carriage','vehicle','diagonal vanish'],['한옥 대문','a traditional korean gate','other','center frame'],['나무 다리','a wooden bridge with railings','other','diagonal scurve']];
+  var VOCAB_V='v2',CLIP_ID='Xenova/mobileclip_s0',RMBG_ID='briaai/RMBG-1.4';
+  var SCN=null,MASK=null,TJ=null,CLIPM=null,SEGM=null,TXT=null;
+  function advOn(){try{return localStorage.getItem('gc_adv')!=='0'}catch(e){return true}}
+  function loadTJ(){
+    if(!TJ&&window.__gcTJ)TJ=Promise.resolve(window.__gcTJ); // 시험용
+    if(!TJ)TJ=import('./transformers.min.js').then(function(m){m.env.allowLocalModels=false;m.env.useBrowserCache=true;return m});
+    return TJ;
+  }
+  var dl={};
+  function progress(label){return function(p){if(!p||!p.file)return;if(p.status==='progress'&&p.total){dl[p.file]=[p.loaded,p.total]}else if(p.status==='done'&&dl[p.file]){dl[p.file][0]=dl[p.file][1]}
+    var a=0,b=0;for(var k in dl){a+=dl[k][0];b+=dl[k][1]}if(b)$('#status').textContent=label+' 내려받는 중… '+Math.round(a/1048576)+' / '+Math.round(b/1048576)+'MB (처음 한 번만)'}}
+  function f32b64(f){var u=new Uint8Array(f.buffer),s2='';for(var i=0;i<u.length;i+=8192)s2+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s2)}
+  function b64f32(b){var s2=atob(b),u=new Uint8Array(s2.length);for(var i=0;i<s2.length;i++)u[i]=s2.charCodeAt(i);return new Float32Array(u.buffer)}
+  function norm(v){var n=0;for(var i=0;i<v.length;i++)n+=v[i]*v[i];n=Math.sqrt(n)||1;var o=new Float32Array(v.length);for(i=0;i<v.length;i++)o[i]=v[i]/n;return o}
+  // 단어 임베딩: 한 번 계산해서 폰에 저장 (다음부터는 단어 모델을 안 받음)
+  function textEmbeds(T){
+    if(TXT)return Promise.resolve(TXT);
+    try{var c=JSON.parse(localStorage.getItem('gc_clip_'+VOCAB_V)||'null');if(c&&c.n===PLACES.length+SUBJ.length){var all=b64f32(c.d),d=c.dim,out=[];for(var i=0;i<c.n;i++)out.push(all.subarray(i*d,(i+1)*d));TXT=out;return Promise.resolve(TXT)}}catch(e){}
+    var prompts=PLACES.map(function(p){return'a photo taken at '+p[1]}).concat(SUBJ.map(function(s3){return'a photo of '+s3[1]}));
+    var tok,tm;
+    return T.AutoTokenizer.from_pretrained(CLIP_ID,{progress_callback:progress('장면 인식 모델')}).then(function(t){tok=t;
+      return T.CLIPTextModelWithProjection.from_pretrained(CLIP_ID,{dtype:'q8',device:'wasm',progress_callback:progress('장면 인식 모델')})}).then(function(m){tm=m;
+      var out=[],i=0;$('#status').textContent='장면 단어를 준비하는 중… (처음 한 번만)';
+      function next(){if(i>=prompts.length)return Promise.resolve(out);var batch=prompts.slice(i,i+16);i+=16;
+        var inp=tok(batch,{padding:'max_length',truncation:true});
+        return tm(inp).then(function(r){var e=r.text_embeds,dim=e.dims[e.dims.length-1],data=e.data;for(var k=0;k<batch.length;k++)out.push(norm(data.slice(k*dim,(k+1)*dim)));return next()})}
+      return next();
+    }).then(function(out){TXT=out;try{if(tm&&tm.dispose)tm.dispose()}catch(e){}
+      try{var dim=out[0].length,all=new Float32Array(dim*out.length);out.forEach(function(v,k){all.set(v,k*dim)});localStorage.setItem('gc_clip_'+VOCAB_V,JSON.stringify({n:out.length,dim:dim,d:f32b64(all)}))}catch(e){}
+      return out});
+  }
+  function smallCanvas(img,max){var sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+  function softmax(arr){var m=Math.max.apply(null,arr),e=arr.map(function(v){return Math.exp(v-m)}),s3=e.reduce(function(a,b){return a+b},0);return e.map(function(v){return v/s3})}
+  function clipScene(img){
+    return loadTJ().then(function(T){
+      return textEmbeds(T).then(function(txt){
+        var p=CLIPM?Promise.resolve(CLIPM):Promise.all([T.AutoProcessor.from_pretrained(CLIP_ID),T.CLIPVisionModelWithProjection.from_pretrained(CLIP_ID,{dtype:'q8',device:'wasm',progress_callback:progress('장면 인식 모델')})]).then(function(a){CLIPM={proc:a[0],vis:a[1]};return CLIPM});
+        return p.then(function(M){$('#status').textContent='장소와 피사체를 알아보는 중…';
+          var raw=T.RawImage.fromCanvas(smallCanvas(img,512));
+          return M.proc(raw).then(function(inp){return M.vis(inp)}).then(function(r){
+            var v=norm(r.image_embeds.data),sims=txt.map(function(t){var d=0;for(var i=0;i<t.length;i++)d+=t[i]*v[i];return d*100});
+            var pp=softmax(sims.slice(0,PLACES.length)),sp=softmax(sims.slice(PLACES.length));
+            var places=PLACES.map(function(x,i){return{ko:x[0],en:x[1],g:x[2].split(' '),p:pp[i]}}).sort(function(a,b){return b.p-a.p}).slice(0,3);
+            var subjects=SUBJ.map(function(x,i){return{ko:x[0],en:x[1],k:x[2],g:x[3].split(' '),p:sp[i]}}).sort(function(a,b){return b.p-a.p}).slice(0,4);
+            return{places:places,subjects:subjects};
+          });
+        });
+      });
+    });
+  }
+  // 주인공 분리: 마스크에서 위치·크기·잘림을 계산
+  function subjectMask(img){
+    return loadTJ().then(function(T){
+      var opt={dtype:'q8',device:'wasm',progress_callback:progress('주인공 분리 모델')};
+      var p=SEGM?Promise.resolve(SEGM):T.pipeline('image-segmentation',RMBG_ID,opt).catch(function(){return T.pipeline('background-removal',RMBG_ID,opt)}).then(function(m){SEGM=m;return m});
+      return p.then(function(seg){$('#status').textContent='주인공 영역을 나누는 중…';
+        var cv=smallCanvas(img,640);return seg(T.RawImage.fromCanvas(cv)).then(function(out){
+          var m=Array.isArray(out)?(out[0]&&(out[0].mask||out[0])):(out&&(out.mask||out));
+          if(!m||!m.data)throw new Error('mask');
+          var W=m.width,H=m.height,ch=m.channels||Math.round(m.data.length/(W*H)),G=64,gw=Math.max(1,Math.floor(W/G)),gh=Math.max(1,Math.floor(H/G));
+          var grid=new Float32Array(G*G),sx=0,sy=0,sum=0,x0=1,y0=1,x1=0,y1=0,edge={l:0,r:0,t:0,b:0};
+          for(var gy=0;gy<G;gy++)for(var gx=0;gx<G;gx++){var px=Math.min(W-1,Math.floor((gx+0.5)*W/G)),py=Math.min(H-1,Math.floor((gy+0.5)*H/G)),v=m.data[(py*W+px)*ch+(ch-1)]/255;
+            grid[gy*G+gx]=v;if(v>0.5){var nx=(gx+0.5)/G,ny=(gy+0.5)/G;sum++;sx+=nx;sy+=ny;x0=Math.min(x0,gx/G);y0=Math.min(y0,gy/G);x1=Math.max(x1,(gx+1)/G);y1=Math.max(y1,(gy+1)/G);
+              if(gx===0)edge.l++;if(gx===G-1)edge.r++;if(gy===0)edge.t++;if(gy===G-1)edge.b++}}
+          if(sum<G*G*0.005)return null; // 뚜렷한 주인공이 없음
+          return{grid:grid,G:G,area:sum/(G*G),cx:sx/sum,cy:sy/sum,box:[x0,y0,x1-x0,y1-y0],edge:{l:edge.l/G,r:edge.r/G,t:edge.t/G,b:edge.b/G}};
+        });
+      });
+    });
+  }
+  // 장소·피사체 → 구도 점수
+  function sceneGuide(scn,sub){
+    if(!scn)return null;var sc={},W=[1,0.6,0.4,0.3];
+    scn.places.forEach(function(p){p.g.forEach(function(g,i){sc[g]=(sc[g]||0)+p.p*W[i]})});
+    scn.subjects.forEach(function(p){p.g.forEach(function(g,i){sc[g]=(sc[g]||0)+p.p*1.3*W[i]})});
+    if(sub&&!sub.none){var ok=suits(sub);for(var g in sc)if(ok.indexOf(g)<0)sc[g]*=0.5;var ag=autoGuide(sub);sc[ag]=(sc[ag]||0)+0.15}
+    var best=null,bv=0;for(var g2 in sc)if(GUIDES[g2]&&sc[g2]>bv){bv=sc[g2];best=g2}
+    if(!best||(scn.places[0].p<0.2&&scn.subjects[0].p<0.2))return null;
+    return{id:best,reason:scn.places[0].ko+(scn.subjects[0]?' · '+scn.subjects[0].ko:'')+' 장면에 잘 맞는 구도예요'};
+  }
+  // 주인공 영역을 인식 결과에 합치기
+  function mergeMask(det,mask,scn){
+    if(!mask)return det;
+    var d={object:(det?det.object:[]).map(function(o){return Object.assign({},o)}),face:det?det.face:[],body:det?det.body:[]};
+    var top=scn&&scn.subjects[0],best=null,bi=0;
+    d.object.forEach(function(o){var v=iou(o.b,mask.box);if(v>bi){bi=v;best=o}});
+    if(best&&bi>0.2){best.cen=[mask.cx,mask.cy];if(top&&!best.ko&&groupOf(best.label)===top.k)best.ko=top.ko;best.score=Math.max(best.score,0.6)}
+    else d.object.push({label:'mask',ko:top?top.ko:'주인공',kind:top?top.k:'other',score:0.7,b:mask.box,cen:[mask.cx,mask.cy],ai:true});
+    return d;
+  }
+  function renderScene(r){
+    var el=$('#scn');
+    if(!r){el.style.display='none';el.innerHTML='';return}
+    el.style.display='block';
+    if(r.error){el.innerHTML='<h3>폰 AI 장면 인식</h3><p class="meta">'+esc(r.error)+'</p>';return}
+    var pc=function(p){return Math.round(p*100)+'%'};
+    el.innerHTML='<h3>폰 AI가 본 장면</h3>'+
+      (r.scn?'<p class="place">'+esc(r.scn.places[0].ko)+' <span class="meta">'+pc(r.scn.places[0].p)+'</span></p>'+
+        '<p class="meta">다른 후보: '+r.scn.places.slice(1).map(function(p){return esc(p.ko)+' '+pc(p.p)}).join(', ')+'</p>'+
+        '<div class="row2">'+r.scn.subjects.filter(function(s3,i){return i===0||s3.p>0.08}).map(function(s3,i){return'<span class="chip'+(i===0?' main':'')+'">'+esc(s3.ko)+' '+pc(s3.p)+'</span>'}).join(' ')+'</div>':'')+
+      (r.guide?'<p><b>추천 구도: '+esc(GUIDES[r.guide.id].n)+'</b> — '+esc(r.guide.reason)+'</p>':'')+
+      (r.mask?'<p class="meta">주인공 영역이 사진의 '+Math.round(r.mask.area*100)+'%를 차지해요. 사진 위 청록색으로 칠해진 부분이에요.</p>':'<p class="meta">한 덩어리로 뚜렷한 주인공은 찾지 못했어요.</p>');
+  }
+  function runAdvanced(img,my){
+    var res={};
+    return clipScene(img).then(function(scn){if(my!==token)return;SCN=scn;res.scn=scn;evaluate();renderScene({scn:scn,guide:sceneGuide(scn,curSub()),mask:null})},
+      function(e){res.e1=e})
+      .then(function(){if(my!==token)return;return subjectMask(img).then(function(mk){if(my!==token)return;MASK=mk;res.mask=mk;evaluate()},function(e){res.e2=e})})
+      .then(function(){if(my!==token)return;
+        if(!res.scn&&!res.mask){renderScene({error:'폰 AI 모델을 불러오지 못했어요. 인터넷에 연결된 상태에서 한 번 더 열어 주세요. (기본 분석은 그대로 보여요)'});return}
+        renderScene({scn:res.scn,guide:sceneGuide(res.scn,curSub()),mask:res.mask});
+      });
+  }
+  function finalStatus(){
+    if(AIR){aiStatus();return}
+    var s=curSub(),sg=SCN?sceneGuide(SCN,s):null;
+    if(!DET&&DETERR){$('#status').textContent='사람·사물 인식이 안 돼서 선·밝기로만 분석했어요 — '+DETERR+(ENGINE?' (엔진 '+ENGINE+')':'');return}
+    var eng=ENGINE?' (인식 엔진 '+ENGINE+(DET?' · 사람 '+DET.body.length+'·사물 '+DET.object.length+'개 감지':' · 인식 결과 없음')+')':'';
+    $('#status').textContent=((!s||s.none)?'알아볼 수 있는 피사체가 없어 기본 분석으로 보여드려요.':(s.main.label==='salient'?'이름은 모르지만 눈에 띄는 주인공을 찾았어요':'찾았어요: '+(SCN?SCN.places[0].ko+'에서 ':'')+s.main.ko)+(s.objs.length>1?' 외 '+(s.objs.length-1)+'개':'')+'. '+(lastM?lastM.G.n:GUIDES[sg?sg.id:autoGuide(s)].n)+' 구도로 평가했어요.')+eng;
+  }
+  function curSub(){var md=mergeMask(mergeAI(DET,AIR),MASK,SCN),s0=md?pickSubject(md):null;if((!s0||s0.none)&&!MASK&&DET&&ST){s0=pickSubject(addSalient(md,ST))}return s0}
+
+  // ---------- 사진 입력 ----------
+  function handleImage(img,gsel){
+    var my=++token;err('');
+    try{if(IMG&&IMG!==img&&IMG.src.indexOf('blob:')===0)URL.revokeObjectURL(IMG.src);IMG=img;DETERR='';ST=analyze(img);try{ST.lines=findLines(img)}catch(e){ST.lines=null}DET=null;CSEL=null;SHOWALL=false;AIR=null;SCN=null;MASK=null;GSEL=gsel||null;ASPSEL=null;showBefore=false;$('#recflag').textContent='보정 후 (누르면 보정 전)';evaluate();renderAI(null);renderScene(null);
+      setTimeout(function(){$('#result').scrollIntoView({behavior:'smooth',block:'start'})},50)}
+    catch(x){err('사진을 분석하지 못했어요. 다른 사진으로 시도해 주세요.');return}
+    var t0=Date.now(),tick=setInterval(function(){if(my!==token||DET){clearInterval(tick);return}var sec=Math.round((Date.now()-t0)/1000);
+      if(sec<2)return;var cur=$('#status').textContent;if(/살펴보는/.test(cur)&&human)return;
+      $('#status').textContent=(human?'사람·사물을 알아보는 중':(LOADSTEP||'사물 인식 모델 불러오는 중'))+'… '+sec+'초'+(ENGINE?' · 엔진 '+ENGINE:'')+(sec>40?' (오래 걸리면 페이지를 새로고침해 보세요)':'')},1000);
+    $('#status').textContent=human?'사람·사물을 알아보는 중…':'사물 인식 모델 불러오는 중… (처음 한 번만 약 15MB)';
+    var aiP=null;renderRefs([],'',' ');$('#refcmp').style.display='none';
+    if(aiReady()){renderAI('loading');aiP=aiAnalyze(img,false).then(function(r){if(my!==token)return;AIR=r;evaluate();renderAI(r);aiStatus();runRefs(img,my)}).catch(function(e){if(my!==token)return;renderAI({error:e.message})})}
+    var localP=detect(img,img.naturalWidth,img.naturalHeight).then(function(det){
+      var s0=pickSubject(det);
+      if(!s0.none&&s0.main.a>0.01&&s0.objs.some(function(o){return o.g==='person'}))return det; // 사람을 못 찾았으면 조각으로 다시
+      if(my===token)$('#status').textContent='작은 피사체가 있는지 자세히 살펴보는 중…';
+      return detectTiled(img,img.naturalWidth,img.naturalHeight).then(function(t){
+        // 전체 사진 결과 + 조각 결과 합치기
+        return{object:det.object.concat(t.object.filter(function(o){return!det.object.some(function(k){return k.label===o.label&&iou(k.b,o.b)>0.3})})),
+          face:det.face.concat(t.face),body:det.body.concat(t.body.filter(function(o){return!det.body.some(function(k){return iou(k.b,o.b)>0.3})}))};
+      });
+    }).then(function(det){
+      if(my!==token)return;DET=det;evaluate();
+    }).catch(function(e){clearInterval(tick);if(my!==token)return;DETERR=((e&&e.message)||'알 수 없는 오류').slice(0,90);console.warn('detect',e);$('#status').textContent='사람·사물 인식이 안 됐어요: '+DETERR});
+    localP.then(function(){if(my!==token)return;if(advOn()){renderScene({error:'장면 인식 준비 중…'});return runAdvanced(img,my)}})
+      .then(function(){if(my!==token)return;finalStatus();
+        // 예시 검색: 외부 AI가 있으면 그 결과로, 없으면 폰 AI 결과로
+        if(!aiP)runRefs(img,my);else aiP.then(function(){if(my===token&&!AIR)runRefs(img,my)})});
+  }
+  // EXIF에서 렌즈(35mm 환산 초점거리) 읽기: 광각(1×)인지 2×·3×인지 알아내 줌 조언에 씀
+  var EXIF=null;
+  function readExif(buf){try{var v=new DataView(buf),o=2;if(v.getUint16(0)!==0xFFD8)return null;
+    while(o<v.byteLength-4){var mk=v.getUint16(o),ln=v.getUint16(o+2);if(mk===0xFFE1&&v.getUint32(o+4)===0x45786966){var t=o+10,le=v.getUint16(t)===0x4949;
+      var g16=function(a){return v.getUint16(a,le)},g32=function(a){return v.getUint32(a,le)},res={};
+      var ifd=function(a,cb){var n=g16(a);for(var i=0;i<n;i++){var e=a+2+i*12;cb(g16(e),e)}};
+      var exifOff=0;ifd(t+g32(t+4),function(tag,e){if(tag===0x8769)exifOff=g32(e+8)});
+      if(exifOff)ifd(t+exifOff,function(tag,e){if(tag===0xA405)res.f35=g16(e+8);if(tag===0x920A){var q=t+g32(e+8);res.f=g32(q)/(g32(q+4)||1)}});
+      return res}
+      if((mk&0xFF00)!==0xFF00)break;o+=2+ln}}catch(x){}return null}
+
+  // ---------- 실시간 구도 카메라: 화면 속 구도를 찾아 그 위치에 그려 주고, 맞출 방향을 알려줌 ----------
+  var LV={on:false,stream:null,det:null,busy:false,lastDet:0,cc:null,ema:{},lock:null,ax:null,ay:null,timer:0,good:0,c:document.createElement('canvas')};
+  var lvV=$('#lvvideo');
+  function lvLayout(){var vw=lvV.videoWidth||3,vh=lvV.videoHeight||4,W=window.innerWidth,H=window.innerHeight,k=Math.min(W/vw,H/vh),st=$('#lvstage');st.style.width=Math.round(vw*k)+'px';st.style.height=Math.round(vh*k)+'px'}
+  window.addEventListener('resize',function(){if(LV.on)lvLayout()});
+  function liveOpen(){
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err('이 브라우저에서는 실시간 카메라를 쓸 수 없어요. 사파리에서 https 링크로 열어 주세요.');return}
+    $('#live').hidden=false;document.body.style.overflow='hidden';LV.on=true;LV.lock=null;LV.cc=null;LV.ema={};LV.ax=null;LV.det=null;LV.good=0;
+    $('#lvhint').textContent='카메라 권한을 허용해 주세요';$('#lvhint').className='';$('#lvsub').textContent='';$('#lvpill').textContent='카메라 준비 중…';
+    navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false}).then(function(s){
+      if(!LV.on){s.getTracks().forEach(function(t){t.stop()});return}
+      LV.stream=s;lvV.srcObject=s;lvV.onloadedmetadata=function(){lvLayout();lvV.play().catch(function(){})};
+      $('#lvhint').textContent=human?'구도를 찾는 중…':'사람·사물 인식 모델 준비 중…';loadModel();lvLoop()})
+    .catch(function(e){$('#lvhint').textContent='카메라를 열 수 없어요: '+(e&&e.name==='NotAllowedError'?'권한이 거부됐어요. 설정 › Safari › 카메라에서 허용해 주세요.':(e&&e.message||'오류'))})
+  }
+  function liveClose(){LV.on=false;clearTimeout(LV.timer);if(LV.stream)LV.stream.getTracks().forEach(function(t){t.stop()});LV.stream=null;lvV.srcObject=null;$('#live').hidden=true;document.body.style.overflow=''}
+  document.addEventListener('visibilitychange',function(){if(document.hidden&&LV.on)liveClose()});
+  $('#livebtn').addEventListener('click',liveOpen);$('#livebtn2').addEventListener('click',liveOpen);
+  $('#lvclose').addEventListener('click',liveClose);
+  $('#lvauto').addEventListener('click',function(){LV.lock=null;this.setAttribute('aria-pressed','true')});
+  $('#lvchips').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b)return;LV.lock=b.dataset.c;$('#lvauto').setAttribute('aria-pressed','false');LV.ax=null});
+  var LVW={triangle:1,vanish:1,frame:1,lead:0.95,horizon:0.9,diagonal:0.9,sym:0.9,center:0.85,thirds:0.85,phi:0.8,spiral:0.8,vert:0.75,space:0.7,fill:0.6};
+  function lvLoop(){
+    if(!LV.on)return;LV.timer=setTimeout(lvLoop,180);
+    if(lvV.readyState<2||!lvV.videoWidth)return;
+    var vw=lvV.videoWidth,vh=lvV.videoHeight,c=LV.c,k=320/Math.max(vw,vh);c.width=Math.round(vw*k);c.height=Math.round(vh*k);c.getContext('2d').drawImage(lvV,0,0,c.width,c.height);c.naturalWidth=c.width;c.naturalHeight=c.height;
+    var st;try{st=analyze(c);st.lines=findLines(c,300)}catch(x){return}
+    // 사람·사물 인식은 느리니 따로 돌리고 마지막 결과를 씀
+    if(human&&!LV.busy&&Date.now()-LV.lastDet>350){LV.busy=true;detect(lvV,vw,vh).then(function(d){LV.det=d}).catch(function(){}).then(function(){LV.busy=false;LV.lastDet=Date.now()})}
+    var sub=LV.det?pickSubject(LV.det):null;if(!sub||sub.none){var sd=addSalient(LV.det||{object:[],face:[],body:[]},st);sub=pickSubject(sd)}
+    var has=sub&&!sub.none,bg=bgAnalyze(st,has?sub:null),comps=findComps(st,has?sub:null,bg),recs=[];
+    try{recs=sceneRecs(st,has?sub:null,bg,comps,sceneType(has?sub:null,bg)).filter(function(r){return!r.shoot&&!r.level&&r.id!=='r_c_clean'})}catch(x){}
+    var all=comps.concat(recs),cc=null;
+    all.forEach(function(c){var v=c.fit*(c.rec?0.8:(LVW[c.id]||0.8));LV.ema[c.id]=LV.ema[c.id]==null?v:LV.ema[c.id]*0.75+v*0.25});
+    if(LV.lock)cc=all.filter(function(c){return c.id===LV.lock})[0]||null;
+    else{var cur=LV.cc&&all.filter(function(c){return c.id===LV.cc.id})[0],best=null;
+      all.forEach(function(c){if(!best||LV.ema[c.id]>LV.ema[best.id])best=c});
+      cc=cur&&best&&LV.ema[best.id]<LV.ema[cur.id]+0.1?cur:best} // 더 나은 구도가 확실할 때만 바꿔서 화면이 흔들리지 않게
+    if(cc&&(!LV.cc||LV.cc.id!==cc.id))LV.ax=null;LV.cc=cc;
+    // 칩
+    var ids=all.slice().sort(function(a,b){return LV.ema[b.id]-LV.ema[a.id]}).slice(0,6);
+    $('#lvchips').innerHTML=ids.map(function(c){return'<button type="button" class="gchip" data-c="'+c.id+'" aria-pressed="'+(cc&&c.id===cc.id)+'">'+esc(c.n.split(' · ')[0].split(' (')[0])+'</button>'}).join('');
+    var sv=$('#lvsvg'),W=$('#lvstage').clientWidth||1,H=$('#lvstage').clientHeight||1;sv.setAttribute('viewBox','0 0 '+W+' '+H);
+    if(!cc){sv.innerHTML='';$('#lvpill').textContent='구도를 찾는 중…';$('#lvhint').textContent='피사체나 선이 보이게 비춰 주세요';return}
+    // 기준점은 부드럽게 따라가게
+    if(LV.ax==null){LV.ax=cc.anchor[0];LV.ay=cc.anchor[1]}else{LV.ax+=(cc.anchor[0]-LV.ax)*0.35;LV.ay+=(cc.anchor[1]-LV.ay)*0.35}
+    var t=cc.t||cc.anchor,d=Math.hypot(t[0]-LV.ax,t[1]-LV.ay),tilt=st.tiltOK?st.tilt:0,ok=d<0.045&&Math.abs(tilt)<1.2;
+    var o=guideSVG(compG(cc),false,W,H,true),r=Math.max(14,Math.min(W,H)/22);
+    if(has){var b=sub.bb;o+='<rect x="'+b.x*W+'" y="'+b.y*H+'" width="'+b.w*W+'" height="'+b.h*H+'" fill="none" stroke="rgba(63,224,207,.8)" stroke-width="2" rx="6"/>'}
+    o+='<circle cx="'+t[0]*W+'" cy="'+t[1]*H+'" r="'+r+'" fill="none" stroke="'+(ok?'#37d67a':'#37d67a')+'" stroke-width="'+(ok?6:4)+'"/>';
+    if(d>0.02)o+='<line x1="'+LV.ax*W+'" y1="'+LV.ay*H+'" x2="'+t[0]*W+'" y2="'+t[1]*H+'" stroke="#37d67a" stroke-width="3" stroke-dasharray="8 6"/>';
+    o+='<circle cx="'+LV.ax*W+'" cy="'+LV.ay*H+'" r="'+r*0.45+'" fill="#ff9f1c" stroke="#fff" stroke-width="3"/>';
+    sv.innerHTML=o;
+    $('#lvpill').innerHTML=esc(cc.n.split(' · ')[0])+'<em>'+Math.round(cc.fit*100)+'%</em>';
+    var hint,subt='';
+    if(Math.abs(tilt)>=1.2){hint='수평이 '+Math.abs(tilt).toFixed(1)+'° 기울었어요';subt='폰을 '+(tilt>0?'반시계':'시계')+' 방향으로 살짝 돌려 주세요'}
+    else if(!ok){var dt=dirText(t[0]-LV.ax,t[1]-LV.ay);hint='카메라를 '+dt.pan+' 살짝';subt=esc(jo(cc.an||'기준점','을','를'))+' 초록 원에 맞춰 주세요 · '+esc(cc.desc).slice(0,60)}
+    else{hint='좋아요! 지금 찍으세요';subt=cc.how?esc(cc.how).slice(0,70):esc(cc.desc).slice(0,70)}
+    LV.good=ok?LV.good+1:0;
+    $('#lvhint').textContent=hint;$('#lvhint').className=ok?'ok':'';$('#lvsub').innerHTML=subt;$('#lvshot').className=ok?'ok':'';
+  }
+  $('#lvshot').addEventListener('click',function(){
+    if(!lvV.videoWidth)return;var c=document.createElement('canvas');c.width=lvV.videoWidth;c.height=lvV.videoHeight;c.getContext('2d').drawImage(lvV,0,0);
+    var lock=LV.lock||(LV.cc&&LV.cc.id);liveClose();
+    c.toBlob(function(bl){var img=new Image();img.onload=function(){EXIF=null;handleImage(img);if(lock){CSEL=lock;try{evaluate()}catch(x){}}};img.src=URL.createObjectURL(bl)},'image/jpeg',0.95)});
+  function onFile(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    var img=new Image();EXIF=null;
+    try{f.slice(0,262144).arrayBuffer().then(function(b){EXIF=readExif(b)}).catch(function(){})}catch(x){}
+    img.onload=function(){handleImage(img)};
+    img.onerror=function(){err('이 파일은 열 수 없어요. JPEG나 PNG 사진을 골라주세요.')};
+    img.src=URL.createObjectURL(f);e.target.value='';
+  }
+  ['#file','#filecam','#file2','#filecam2'].forEach(function(s){$(s).addEventListener('change',onFile)});
+  document.querySelectorAll('label.pick').forEach(function(l){l.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();l.querySelector('input').click()}})});
+
+})();
+</script>
+</body>
+</html>
